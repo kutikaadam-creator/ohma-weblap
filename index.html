@@ -1,0 +1,381 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ohma – A varázserdő kalandjai</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed bedtime storybook
+   IDEA a walk that goes deeper into the Varázserdő with every volume: oak village, stone valley, water, meadow, desert, night garden, tower, dawn
+   PICTURE the painted forest full-bleed, then each volume as its own coloured band with its cover and a treeline into the next
+   COLOUR deep forest greens to night blue, ink cream, dinnye green #9cc95a, petal red #c8203a, gold #e8c36a
+   TYPE Cormorant Garamond (the books' title face) + EB Garamond (the books' text face)
+   LAYOUT laptop: hero image full-bleed with title bottom-left; bands cover|text alternating. phone: stacked, cover above text */
+:root{color-scheme:dark;--ink:#f4ecd8;--soft:#cfc6ad;--green:#9cc95a;--red:#c8203a;--gold:#e8c36a;--bg:#0f1d14}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "EB Garamond",Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;letter-spacing:-.01em;margin:0}
+a{color:var(--gold)}
+button{font:inherit;color:inherit;cursor:pointer}
+.in{max-width:1180px;margin:auto}
+.band{position:relative;padding-block:clamp(40px,6vw,88px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;gap:4px 18px;flex-wrap:wrap;align-items:center;padding:10px max(5vw,16px);background:#0b1510e6;backdrop-filter:blur(6px);font-size:16px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#0b1510;z-index:21}
+nav .nlogo{margin-right:auto;display:block;padding:0}
+nav .nlogo img{display:block;height:46px;margin-block:-6px;width:auto}
+nav a{color:var(--soft);text-decoration:none;padding:6px 0}
+nav a:hover{color:var(--ink)}
+.hero{position:relative;min-height:min(92svh,860px);display:grid;align-items:end;background:#0b1510 url(img/erdo.webp?v=2) 72% 30%/cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#08120cdd 0,#08120c99 45%,#08120c00 75%),linear-gradient(0deg,#0f1d14 0,#0f1d1400 35%)}
+.hero .in{position:relative;z-index:1;width:100%}
+.hero h1{font-size:clamp(64px,11vw,150px);font-weight:700;color:var(--ink)}
+.hero .logo{display:block;width:clamp(240px,38vw,520px);height:auto;margin-left:-.06em;filter:drop-shadow(0 4px 14px #0009)}
+.hero h1 span{display:block;font-size:.3em;font-weight:500;font-style:italic;color:var(--gold);margin-top:.2em}
+.quote{font-size:clamp(20px,2.4vw,26px);font-style:italic;max-width:30em;margin:22px 0 26px}
+.quote small{display:block;font-size:16px;font-style:normal;color:var(--soft);margin-top:4px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:10px 22px;border-radius:999px;border:1.5px solid var(--gold);background:transparent;text-decoration:none;color:var(--ink);font-size:17px}
+.btn.solid{background:var(--gold);color:#1b140a;font-weight:600}
+.btn:hover{filter:brightness(1.12)}
+.btn:focus-visible,.card:focus-visible,.petal:focus-visible,.key:focus-visible,.opt:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.vol{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.vol.r{grid-template-columns:minmax(0,1fr) minmax(0,300px)}
+.vol.r .cov{order:2}
+.cov{display:block;padding:0;border:0;background:none;cursor:pointer;transition:transform .25s}
+.cov:hover,.cov:focus-visible{transform:translateY(-6px) rotate(-1deg)}
+.cov img,.fan img{display:block;width:100%;height:auto;filter:drop-shadow(0 18px 22px #000a)}
+.pack{text-align:center;background:#16251a}
+.pack h2{font-size:clamp(34px,4.6vw,56px);margin:6px 0 10px}
+.pack .deal{display:inline-block;margin:0 0 6px;padding:8px 20px;border-radius:999px;background:var(--red);color:#fff;font-weight:600;font-size:clamp(17px,2vw,21px)}
+.fan{display:flex;justify-content:center;align-items:flex-end;margin:clamp(24px,4vw,44px) auto 0;max-width:1100px;padding-inline:4%}
+.fan .cov{position:relative;flex:0 1 190px;min-width:0;margin-inline:-2.2%;transform:rotate(var(--r)) translateY(var(--y))}
+.fan .cov:hover,.fan .cov:focus-visible{transform:rotate(0) translateY(-18px) scale(1.06);z-index:9!important}
+.lbl{color:var(--gold);font-size:17px;font-style:italic}
+.vol h2{font-size:clamp(38px,5vw,60px);margin:4px 0 16px}
+.vol p{max-width:36em;margin:0 0 14px}
+.vol blockquote{margin:20px 0 0;padding-left:18px;border-left:2px solid var(--red);font:italic 500 clamp(21px,2.3vw,25px)/1.3 "Cormorant Garamond",serif;max-width:28em}
+.trees{position:absolute;left:0;right:0;bottom:-1px;height:70px;width:100%;pointer-events:none}
+.sec h2{font-size:clamp(40px,5vw,64px);margin-bottom:10px}
+.lead{color:var(--soft);max-width:40em;margin:0 0 32px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.card{position:relative;aspect-ratio:3/4;border:0;padding:0;border-radius:10px;background:#1a2a1f;text-align:left}
+.face{position:absolute;inset:0;border-radius:10px;overflow:hidden;transition:opacity .35s}
+.face img,.face svg{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+.face h3{position:absolute;left:0;right:0;bottom:0;padding:30px 12px 10px;font-size:24px;background:linear-gradient(0deg,#08120cf0,#08120c00)}
+.back{opacity:0;background:#24331f;padding:16px;display:flex;flex-direction:column;justify-content:center;font-size:16px;line-height:1.45}
+.back h3{position:static;padding:0 0 8px;background:none;font-size:24px;color:var(--gold)}
+.card[aria-pressed=true] .front{opacity:0}
+.card[aria-pressed=true] .back{opacity:1}
+.audios{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.aud{background:#ffffff0d;border:1px solid #ffffff1f;border-radius:12px;padding:18px}
+.aud h3{font-size:26px;margin-bottom:4px}
+.aud p{color:var(--soft);font-size:16px;margin:0 0 12px}
+audio{width:100%}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}
+.game{background:#ffffff0d;border:1px solid #ffffff1f;border-radius:14px;padding:clamp(18px,3vw,28px)}
+.game h3{font-size:32px;margin-bottom:6px}
+.game p{color:var(--soft);margin:0 0 16px}
+.mice{display:flex;gap:6px;margin:6px 0 18px}
+.mice svg{width:100%;max-width:60px;height:auto}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.key{min-height:64px;border-radius:12px;border:2px solid var(--green);background:#9cc95a1a;font:600 20px "Cormorant Garamond",serif;transition:background .15s,transform .1s}
+.key.on{background:var(--green);color:#10200c;transform:scale(1.05)}
+.status{min-height:1.6em;margin-top:14px;font-style:italic;color:var(--gold)}
+.qq{font:italic 500 26px/1.25 "Cormorant Garamond",serif;margin:4px 0 16px;min-height:2.6em}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{min-height:48px;border-radius:10px;border:1.5px solid #ffffff40;background:transparent;font-size:17px}
+.opt.ok{background:var(--green);color:#10200c;border-color:var(--green)}
+.opt.no{background:#c8203a55;border-color:var(--red)}
+.petal{position:absolute;z-index:3;width:30px;height:30px;padding:0;border:0;background:none;opacity:.85;transition:transform .3s,opacity .5s}
+.petal:hover{transform:scale(1.3) rotate(15deg)}
+.petal.got{opacity:0;transform:scale(2.5) rotate(90deg);pointer-events:none}
+.bag{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:#0b1510ee;border:1px solid var(--red);font-size:16px}
+.bag svg{width:20px;height:20px}
+.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);z-index:31;max-width:min(92vw,440px);padding:18px 22px;border-radius:14px;background:#f4ecd8;color:#1b140a;font-size:18px;box-shadow:0 20px 50px #000a}
+.author{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+.author img{width:100%;border-radius:12px;background:#f4ecd8}
+footer{background:linear-gradient(180deg,#101525,#3a2a3e 45%,#e8b27a);text-align:center;padding-block:90px 60px;padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+footer p{font:italic 500 clamp(24px,3vw,34px)/1.3 "Cormorant Garamond",serif;margin:0 0 10px}
+footer small{color:#2a1a14;font-size:16px}
+.peek{margin-top:22px}
+.lap{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:#07100b;padding:max(10px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.lapBar{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:4px 4px 10px}
+.lapBar h3{font-size:clamp(24px,3vw,32px);margin-right:auto}
+.lapN{color:var(--soft);font-size:16px}
+.lapStage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.lapHold{position:relative;margin:auto}
+.lapHold .page{background:#f3ead2;overflow:hidden}
+.lapHold .page img{width:100%;height:100%;object-fit:cover;display:block}
+.lapHold .page::after,.loupe-paper{content:"";position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;background:url(lapozo/papir.webp) center/100% 100% no-repeat;mix-blend-mode:multiply;opacity:.58}
+.lapHold .page::after{z-index:2}
+.lapHold .page.--left::after{transform:scaleX(-1)}
+.lapHold .page.--left{box-shadow:inset -14px 0 22px -16px #0009}
+.lapHold .page.--right{box-shadow:inset 14px 0 22px -16px #0009}
+.loupe-tab{position:fixed;right:0;top:50%;z-index:62;width:92px;height:112px;margin-top:-56px;padding:0;display:flex;align-items:center;justify-content:center;background:#1d3a22;border:1px solid var(--gold);border-right:0;border-radius:56px 0 0 56px;cursor:grab;touch-action:none;box-shadow:0 6px 22px #0008;transform:translateX(14px);transition:transform .22s}
+.loupe-tab:hover,.loupe-tab:focus-visible,.loupe-tab[aria-pressed=true]{transform:none}
+.loupe-tab img{height:100px;width:auto;pointer-events:none;filter:drop-shadow(0 3px 4px #0009)}
+.loupe-shade{position:fixed;inset:0;z-index:60;cursor:grabbing;touch-action:none;background:#0509058c;backdrop-filter:blur(2.5px)}
+.loupe{position:fixed;left:0;top:0;z-index:61;pointer-events:none}
+.loupe-glass{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#10170f}
+.loupe-glass img{position:absolute;max-width:none;display:block;border-radius:2px}
+.loupe-frame{position:absolute;max-width:none;display:block;filter:drop-shadow(0 22px 26px #0009)}
+@media(max-width:600px){.loupe-tab{width:64px;height:80px;margin-top:-40px}.loupe-tab img{height:70px}}
+.lapNav{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;padding-top:10px}
+.lapNav .btn:disabled{opacity:.35;cursor:default}
+.lapEnd{color:var(--gold);font-style:italic;text-align:center;margin:0}
+@media(max-width:720px){.hero::after{background:linear-gradient(0deg,#0f1d14 0,#08120cdd 45%,#08120c00 85%)}.vol,.vol.r,.author{grid-template-columns:1fr}.vol .cov,.vol.r .cov{order:0;max-width:240px}.fan .cov{margin-inline:-4%}nav a{font-size:15px}.opts{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.face,.petal,.key{transition:none}}
+</style>
+
+<nav aria-label="Fő menü"><a class="nlogo" href="#top"><img src="img/logo.webp" alt="Ohma – vissza az elejére" width="1100" height="600"></a><a href="#kotetek">Kötetek</a><a href="#szereplok">Szereplők</a><a href="#hallgasd">Hallgasd</a><a href="#jatekok">Játékok</a><a href="#szerzo">A szerző</a></nav>
+
+<header class="hero band">
+  <div class="in">
+    <h1><img class="logo" src="img/logo.webp" alt="Ohma" width="1100" height="600"><span>A varázserdő kalandjai</span></h1>
+    <p class="quote">„Maa vagyok. Két betű, meg egy apró szusszanás a végén.”<small>Hét kötet esti felolvasásra, 10–20 éveseknek. Mesél: Maa, az egér.</small></p>
+    <div class="btns">
+      <button class="btn solid" id="playEl" type="button">▶ Hallgasd meg az Előszót</button>
+      <a class="btn" href="#kotetek">Indulj az erdőbe</a>
+    </div>
+    <audio id="elAudio" src="lapozo/hang/k1.mp3" preload="none"></audio>
+  </div>
+</header>
+
+<main>
+<div id="kotetek"></div>
+
+<section class="sec band" id="szereplok" style="background:#101525">
+  <div class="in">
+    <h2>Akikkel az erdőben találkozol</h2>
+    <p class="lead">Fordítsd meg a kártyákat. Mindegyik hátulján van egy apró titok.</p>
+    <div class="cards" id="cards"></div>
+  </div>
+</section>
+
+<section class="sec band" id="hallgasd" style="background:#151a2c">
+  <div class="in">
+    <h2>Hallgasd meg</h2>
+    <p class="lead">Mind a hét kötet zenés hangoskönyvének első három perce: a nyitány és Maa Előszava. Fülhallgatóval a legjobb, lekapcsolt villannyal.</p>
+    <div class="audios" id="audios"></div>
+  </div>
+</section>
+
+<section class="sec band" id="jatekok" style="background:#1a1830">
+  <div class="in">
+    <h2>Játékok</h2>
+    <p class="lead">Hét vörös szirom van elrejtve az oldalon, minden kötetnél egy. Ha mind megvan, Maa üzen neked. A számlálót a jobb alsó sarokban látod.</p>
+    <div class="games">
+      <div class="game">
+        <h3>Fütty-fütty-firüttyü</h3>
+        <p>A vörös szemű egérkatonák megtorpannak, ha meghallják Goloviem füttydalát. Hallgasd meg, aztán fütyüld vissza. Minden sikeres körrel egy egér leül.</p>
+        <div class="mice" id="mice" aria-label="Egérkatonák"></div>
+        <div class="keys">
+          <button class="key" data-k="0" type="button">fütty</button>
+          <button class="key" data-k="1" type="button">fütty</button>
+          <button class="key" data-k="2" type="button">firüttyü</button>
+        </div>
+        <div class="btns" style="margin-top:14px"><button class="btn" id="simonGo" type="button">Kezdjük</button></div>
+        <p class="status" id="simonSt" aria-live="polite"></p>
+      </div>
+      <div class="game">
+        <h3>Ki mondta?</h3>
+        <p>Mondatok a kötetekből. Tudod, kinek a szájából hangzott el?</p>
+        <p class="qq" id="qq"></p>
+        <div class="opts" id="opts"></div>
+        <p class="status" id="qSt" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec band" id="szerzo" style="background:#151a2c">
+  <div class="in author">
+    <img src="img/csoport.webp" alt="Kutika Ádám a mese szereplőivel" loading="lazy">
+    <div>
+      <h2>Írta és rajzolta Kutika Ádám</h2>
+      <p class="lead" style="margin-top:14px">Az Ohma eredetileg hét rajzolt füzet volt. Ebből lett hét kisregény esti felolvasásra: hét nép, akiket a mesék gonosznak vagy ostobának tartanak, és egy kék kezű manólány, aki kideríti, hogy tévedtek.</p>
+      <a class="btn" href="#kotetek">Vissza az erdőbe</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>„Aludj, aludj, dinnyemag,<br>héjad alatt nyár marad…”</p>
+  <small>© Kutika Ádám · Ohma – A varázserdő kalandjai</small>
+</footer>
+
+<div class="bag" aria-live="polite"><svg viewBox="0 0 20 20"><path d="M10 2C15 6 17 12 10 18 3 12 5 6 10 2Z" fill="#c8203a"/></svg><span id="bagN">0</span>/7 szirom</div>
+<div class="toast" id="toast" hidden></div>
+<div class="lap" id="lap" hidden role="dialog" aria-modal="true" aria-labelledby="lapT">
+  <div class="lapBar"><h3 id="lapT"></h3><span class="lapN" id="lapN" aria-live="polite"></span><button class="btn solid" id="lapA" type="button">▶ Hallgasd, míg lapozol</button><button class="btn" id="lapX" type="button">Bezár</button></div>
+  <audio id="lapAud" preload="none"></audio>
+  <div class="lapStage" id="lapStage"></div>
+  <div class="loupe-shade" id="loupeShade" title="Görgő: nagyítás · kattintás vagy Esc: eltesz" hidden></div>
+  <div class="loupe" id="loupe" hidden><div class="loupe-glass" id="loupeGlass"></div><img class="loupe-frame" id="loupeFrame" src="lapozo/loupe2.webp" alt=""></div>
+  <button class="loupe-tab" id="loupeTab" type="button" aria-pressed="false" aria-label="Nagyító elővétele" title="Nagyító (N): húzd a lapok fölé"><img src="lapozo/loupe2.webp" alt=""></button>
+  <div class="lapNav">
+    <button class="btn" id="lapP" type="button">‹ Vissza</button>
+    <button class="btn solid" id="lapF" type="button">Lapozz ›</button>
+    <p class="lapEnd" id="lapEnd" hidden>Eddig tart a belelapozás.<br>A folytatás a könyvben vár.</p>
+  </div>
+</div>
+
+<script src="lapozo/page-flip.matt.js"></script>
+<script>
+{
+const V=[
+ ["Első kötet","Maana","#1d3a22","Maana tizennégy éves, és a zsebébe dugja a kezét, mert kék. Egy éjjel morajlás hívja a hegyi rózsakertbe. Reggelre a kert elpusztul, a hajában pedig ott egy mélyvörös szirom.","Por, a 372 éves beszélő kő a szélben zuhan mellé. Morcos, de repíteni tudja, és a szemén át lát.","Maana. Mit tettél?"],
+ ["Második kötet","A kövimanók völgye","#3d3122","A Kőkatlanba még a sas sem lát be. A homokban betűk várják: TE VAGY A KÉKKEZŰ?","A kövimanók láthatatlanul gyorsak, homokba írnak, és semmit sem felejtenek. Egy altatódal negyedik versszaka kinyit egy hegyfalat.","Ki önmagával megbékél… átenged a hegyfal."],
+ ["Harmadik kötet","A vizimanók hatalma","#0f3842","A Trahandem fölfelé folyik, és aki belenéz, azt látja, amit a legjobban keres.","A vizimanók sérthetetlenek, csak a vizet utálják, meg azt, aki a mézükhöz nyúl. Ohma a foglyuk, az őre Tuncsor, aki mindig az esőről kérdez.","Nem kő úgy szorongatni egymást, hékás!"],
+ ["Negyedik kötet","Vagány gombák","#35213a","A rétlaki gombák éjjel mulatnak, hajnalban szótlanul dolgoznak az árnyékban. Azt hiszik, a nap megégeti őket.","Közben Durm szelídül: egy „véletlenül” ottfelejtett szendvics, egy kis medvemódra halászás, és egyszer csak dorombol.","Jótett helyébe jót várj!"],
+ ["Ötödik kötet","Az egérkirály","#5a3a1c","Sivatag, kőgyűrű, vörös szemű egérsereg. Egy gödör aljáról valaki suttog.","Maana fütyül, Maa mesél, Por figyel. Az első katona, aki megtorpan, a Hetedik.","A legerősebb zár egy mese."],
+ ["Hatodik kötet","A kertiboszorkák","#1b1a36","Egy korty tea, és Avrál letakarja az erdőt. Fekete csillagok, befelé égő lángok.","A kertiboszorkák kertjében minden nép összegyűlik: gombák fénnyel, vizimanók vízzel, kövimanók a völgyből. És dúdolnak.","Nem érdekel, mit tettél. Szeretlek."],
+ ["Hetedik kötet","Goloviem","#111628","Üres falu, lebegő dinnyemagok. Fent a toronyban egy kristálygömb, benne valakinek az elfelejtett emlékei.","Minden nép elindul a torony felé. A végén kiderül, mi történt valójában a rózsakertben.","Annyi pötty, ahány estét vártam rád."]];
+const esc=s=>s.replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const trees=col=>{let d="M0 70";for(let x=0;x<=1200;x+=24+rnd()*30){const h=20+rnd()*48;d+=`L${x} 70L${x+14} ${70-h}L${x+28} 70`}return `<svg class="trees" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true"><path d="${d}L1200 70Z" fill="${col}"/></svg>`};
+const petalSvg='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2C15 6 17 12 10 18 3 12 5 6 10 2Z" fill="#c8203a"/><path d="M10 4V16" stroke="#7a0f1f" stroke-width=".8"/></svg>';
+const spots=[[88,18],[6,80],[93,72],[48,8],[3,30],[60,90],[96,40]];
+document.getElementById("kotetek").outerHTML=`<section class="band pack" id="kotetek"><div class="in"><div class="lbl">A teljes sorozat</div><h2>Mind a 7 kötet egyben</h2><p class="deal">Akciós csomagár: 50%-kal olcsóbb, ha mindet egyben rendeled meg!</p>
+<div class="fan">${V.map((v,i)=>`<button class="cov" type="button" data-lap="${i+1}" aria-label="Lapozz bele: ${esc(v[1])}" style="--r:${(i-3)*4}deg;--y:${Math.abs(i-3)**2*4}px;z-index:${i<4?i:6-i}"><img src="img/b${i+1}.webp" alt="" width="560" height="683"></button>`).join("")}</div></div></section>`+V.map((v,i)=>{const next=i<6?V[i+1][2]:"#101525";return `<section class="band" id="kotet-${i+1}" style="background:${v[2]};padding-bottom:clamp(90px,10vw,130px)">
+<button class="petal" type="button" data-p="${i}" aria-label="Vörös szirom" style="left:${spots[i][0]}%;top:${spots[i][1]}%">${petalSvg}</button>
+<div class="in vol${i%2?" r":""}"><button class="cov" type="button" data-lap="${i+1}" aria-label="Lapozz bele: ${esc(v[1])}"><img src="img/b${i+1}.webp" alt="" loading="lazy" width="560" height="683"></button>
+<div><div class="lbl">${v[0]}</div><h2>${esc(v[1])}</h2><p>${esc(v[3])}</p><p>${esc(v[4])}</p><blockquote>„${esc(v[5])}”</blockquote><button class="btn peek" type="button" data-lap="${i+1}">Lapozz bele a kötetbe</button></div></div>${trees(next)}</section>`}).join("");
+
+document.getElementById("audios").innerHTML=V.map((v,i)=>`<div class="aud"><h3>${esc(v[1])}</h3><p>${v[0]}</p><audio controls preload="none" src="lapozo/hang/k${i+1}.mp3"></audio></div>`).join("");
+document.addEventListener("play",e=>document.querySelectorAll("audio").forEach(a=>a!=e.target&&a.pause()),true);
+
+// flipbook preview: first 8 pages of each volume, max 3 page turns
+const lap=document.getElementById("lap"),lapStage=document.getElementById("lapStage"),lapN=document.getElementById("lapN"),lapEnd=document.getElementById("lapEnd"),lapP=document.getElementById("lapP"),lapF=document.getElementById("lapF");
+const MAXF=3,RATIO=1071/1516;let pf=null,lapFrom=null,lastSnd=0;
+const used=i=>pf&&pf.getOrientation()=="portrait"?i:Math.ceil(i/2);
+const lapUpd=()=>{const i=pf.getCurrentPageIndex(),u=used(i);lapN.textContent=`${u} / ${MAXF} lapozás`;lapP.disabled=i==0;lapF.disabled=lapF.hidden=u>=MAXF;lapEnd.hidden=u<MAXF};
+const lapAud=document.getElementById("lapAud"),lapA=document.getElementById("lapA");
+const lapAlbl=()=>lapA.textContent=lapAud.paused?"▶ Hallgasd, míg lapozol":"❚❚ Szünet";
+lapA.onclick=()=>{if(lapAud.paused){el.pause();pb.textContent="▶ Hallgasd meg az Előszót";lapAud.play().catch(()=>{})}else lapAud.pause()};
+lapAud.onplay=lapAud.onpause=lapAud.onended=lapAlbl;
+// magnifier, ported from the lapozó (loupe2.webp frame, paper layer kept in the lens)
+let lapFl=null,lapSrc=[];
+const LOUPE=(()=>{const $=id=>document.getElementById(id);
+ const tab=$("loupeTab"),shade=$("loupeShade"),lens=$("loupe"),glass=$("loupeGlass"),frame=$("loupeFrame");
+ let on=false,zoom=2.2,R=260,Rx=260,Ry=254,x=0,y=0,imgs=[],raf=0,downOnTab=null,Gx=0,Gy=0;
+ const F={cx:.47419,cy:.35729,rx:.40104,ry:.38161,aspect:1256/900,gx:630/900,gy:816/1256};
+ const size=()=>{R=Math.round(Math.max(110,Math.min(300,Math.min(innerWidth,innerHeight)*.285)));const fw=R/F.rx,fh=fw*F.aspect;
+  Rx=R*1.012;Ry=R*(F.ry/F.rx)*1.02;lens.style.width=2*Rx+"px";lens.style.height=2*Ry+"px";
+  frame.style.width=fw+"px";frame.style.height=fh+"px";frame.style.left=Rx-F.cx*fw+"px";frame.style.top=Ry-F.cy*fh+"px";Gx=(F.gx-F.cx)*fw;Gy=(F.gy-F.cy)*fh};
+ const pageRects=()=>{if(!pf||!lapFl)return[];const block=lapFl.querySelector(".stf__block")||lapFl,b=block.getBoundingClientRect(),r=pf.getBoundsRect();
+  const i=pf.getCurrentPageIndex(),land=pf.getOrientation()=="landscape",first=b.left+r.left+(land?0:r.pageWidth),out=[];
+  for(let k=0;k<(land?2:1);k++)if(lapSrc[i+k])out.push({src:lapSrc[i+k],left:first+k*r.pageWidth,top:b.top+r.top,w:r.pageWidth,h:r.height});return out};
+ const draw=()=>{raf=0;if(!on)return;const mx=x-Gx,my=y-Gy;lens.style.transform=`translate(${mx-Rx}px,${my-Ry}px)`;
+  const rects=pageRects();let sx=mx,sy=my;
+  if(rects.length){const last=rects[rects.length-1],L=rects[0].left,T=rects[0].top,E=last.left+last.w,B=T+last.h,ex=Rx/zoom*.8,ey=Ry/zoom*.8;
+   const kx=Math.max(0,Math.min(1,(x-(innerWidth-2*Gx))/(2*Gx))),ky=Math.max(0,Math.min(1,(y-(innerHeight-1.5*Gy))/(1.5*Gy)));
+   sx=mx+kx*Math.max(0,(E-ex)-(innerWidth-Gx));sy=my+ky*Math.max(0,(B-ey)-(innerHeight-Gy));
+   sx=Math.max(Math.min(L+ex,E-ex),Math.min(sx,Math.max(L+ex,E-ex)));sy=Math.max(Math.min(T+ey,B-ey),Math.min(sy,Math.max(T+ey,B-ey)))}
+  while(imgs.length<rects.length){const im=document.createElement("img");im.alt="";im.onload=schedule;glass.appendChild(im);const pp=document.createElement("div");pp.className="loupe-paper";glass.appendChild(pp);im._papir=pp;imgs.push(im)}
+  imgs.forEach((im,k)=>{const p=rects[k],pap=im._papir;if(!p){im.style.display=pap.style.display="none";return}
+   if(im.getAttribute("src")!==p.src)im.setAttribute("src",p.src);if(!im.naturalWidth){im.style.display=pap.style.display="none";return}
+   pap.style.display="block";pap.style.width=p.w*zoom+"px";pap.style.height=p.h*zoom+"px";pap.style.left=Rx-(sx-p.left)*zoom+"px";pap.style.top=Ry-(sy-p.top)*zoom+"px";
+   pap.style.transform=rects.length>1&&k==0?"scaleX(-1)":"none";
+   const s=Math.min(p.w/im.naturalWidth,p.h/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s,l=p.left+(p.w-w)/2,t=p.top+(p.h-h)/2;
+   im.style.display="block";im.style.width=w*zoom+"px";im.style.height=h*zoom+"px";im.style.left=Rx-(sx-l)*zoom+"px";im.style.top=Ry-(sy-t)*zoom+"px"})};
+ function schedule(){if(on&&!raf)raf=requestAnimationFrame(draw)}
+ const move=e=>{x=e.clientX;y=e.clientY;schedule()};
+ const open=(px,py)=>{if(!pf)return;on=true;size();x=px;y=py;shade.hidden=lens.hidden=false;tab.setAttribute("aria-pressed","true");tab.setAttribute("aria-label","Nagyító eltétele");draw()};
+ const close=()=>{on=false;downOnTab=null;shade.hidden=lens.hidden=true;glass.innerHTML="";imgs=[];tab.setAttribute("aria-pressed","false");tab.setAttribute("aria-label","Nagyító elővétele")};
+ const toggle=()=>{if(on)close();else{size();open(innerWidth/2+Gx,innerHeight/2+Gy)}};
+ tab.addEventListener("pointerdown",e=>{if(on){close();return}downOnTab={x:e.clientX,y:e.clientY};try{tab.setPointerCapture(e.pointerId)}catch(err){}open(Math.min(e.clientX,innerWidth)-40,e.clientY+40)});
+ tab.addEventListener("pointermove",e=>{if(on&&downOnTab&&Math.abs(e.clientX-downOnTab.x)+Math.abs(e.clientY-downOnTab.y)>6)move(e)});
+ tab.addEventListener("pointerup",()=>downOnTab=null);
+ tab.addEventListener("click",e=>{if(e.detail===0)toggle()});
+ shade.addEventListener("pointermove",move);
+ shade.addEventListener("pointerdown",e=>{if(e.pointerType=="mouse")e.preventDefault();else move(e)});
+ shade.addEventListener("click",e=>{if(e.pointerType!="touch"&&e.pointerType!="pen")close()});
+ shade.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.max(1.4,Math.min(4,zoom*(e.deltaY<0?1.12:1/1.12)));schedule()},{passive:false});
+ addEventListener("resize",()=>{if(on){size();setTimeout(schedule,200)}});
+ return{on:()=>on,close,toggle,refresh:schedule}})();
+const lapClose=()=>{LOUPE.close();lapAud.pause();if(pf){try{pf.destroy()}catch(e){}pf=null}lapStage.innerHTML="";lap.hidden=true;document.body.style.overflow="";lapFrom&&lapFrom.focus()};
+const lapOpen=(n,btn)=>{if(!window.St)return say("A lapozó most nem töltődött be. Próbáld újra kicsit később.");lapFrom=btn;lap.hidden=false;document.body.style.overflow="hidden";
+ document.getElementById("lapT").textContent=V[n-1][1];lapAud.src=`lapozo/hang/k${n}.mp3`;lapAlbl();
+ const W=lapStage.clientWidth,H=lapStage.clientHeight,two=W>=620,bw=Math.min(W,H*RATIO*(two?2:1));
+ const hold=document.createElement("div");hold.className="lapHold";hold.style.width=bw+"px";const fl=document.createElement("div");hold.appendChild(fl);lapStage.appendChild(hold);lapFl=fl;lapSrc=[];
+ for(let p=1;p<=8;p++){const d=document.createElement("div");d.className="page";d.innerHTML=`<img src="lapozo/books/${n}/p-0${p}.jpg" alt="${p}. oldal">`;fl.appendChild(d);lapSrc.push(`lapozo/books/${n}/p-0${p}.jpg`)}
+ pf=new St.PageFlip(fl,{width:545,height:771,size:"stretch",minWidth:two?150:Math.ceil(bw*.6),maxWidth:760,minHeight:two?212:Math.ceil(bw*.6/RATIO),maxHeight:1075,showCover:false,usePortrait:!two,mobileScrollSupport:false,maxShadowOpacity:.34,flippingTime:820});
+ pf.loadFromHTML(fl.querySelectorAll(".page"));
+ pf.on("flip",e=>{const lim=pf.getOrientation()=="portrait"?MAXF:MAXF*2;if(e.data>lim){pf.turnToPage(lim)}lapUpd();LOUPE.refresh()});
+ pf.on("changeState",e=>{if(e.data=="flipping"&&Date.now()-lastSnd>260){lastSnd=Date.now();try{new Audio(`lapozo/flip-${1+Math.floor(Math.random()*4)}.mp3`).play().catch(()=>{})}catch(x){}}});
+ lapUpd();document.getElementById("lapX").focus()};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-lap]");if(b)lapOpen(+b.dataset.lap,b)});
+document.getElementById("lapX").onclick=lapClose;
+lapP.onclick=()=>pf&&pf.flipPrev();
+lapF.onclick=()=>{if(pf&&!lapF.disabled)pf.flipNext()};
+document.addEventListener("keydown",e=>{if(lap.hidden)return;if(e.key=="Escape"){LOUPE.on()?LOUPE.close():lapClose();return}if((e.key=="n"||e.key=="N")&&!e.ctrlKey&&!e.metaKey){LOUPE.toggle();return}if(e.key=="ArrowRight")lapF.click();if(e.key=="ArrowLeft")lapP.click()});
+
+const mouse=(c,eye)=>`<svg viewBox="0 0 60 50" aria-hidden="true"><ellipse cx="34" cy="34" rx="22" ry="14" fill="${c}"/><circle cx="16" cy="24" r="12" fill="${c}"/><circle cx="12" cy="11" r="7" fill="${c}"/><circle cx="12" cy="11" r="4" fill="#e9a6a6"/><circle cx="10" cy="23" r="2.4" fill="${eye}"/><circle cx="4" cy="28" r="2" fill="#2a1a14"/><path d="M55 36Q62 30 58 22" stroke="${c}" stroke-width="2.5" fill="none"/></svg>`;
+const C=[["maana","Maana","Tizennégy éves dinnyemanólány. A keze kék, ezért zsebben tartja. A mellkasában néha morajlik valami."],
+["maa","Maa","A mesélő egér. Két betű, meg egy apró szusszanás. Mesélés közben kekszet ropogtat. Ropp. Bocsánat."],
+["por","Por","372 éves beszélő kő, talán 373. Morcos. Számolja a köszöneteket és a bocsánatkéréseket. Csak az hallja, akiben varázslat van."],
+["ohma","Ohma","Maana apja. Ő meséli a Kékkezű ijesztő meséjét, és ő tanít lékelni."],
+["neema","Neema","Maana nagymamája. Ő tudja az altatódal negyedik versszakát."],
+["dinne","Dinné","Maana anyja. A második szél a kertek felé sodorta."],
+["durm","Durm","Elsodródott Jómag fészkéből. Medvemódra halászik, és ha jól bánnak vele, dorombol."],
+["jomag","Jómag","Öreg, bölcs dőrme. Figyelmeztet. Érdemes rá hallgatni."],
+["tuncsor","Tuncsor","223 éves vizimanó-őr. Unatkozik, és mindig az esőről kérdez."],
+["grava","A Gráva","Madáristen: szárnya alatt az éjszaka, farkából kel a nap. Tyúkszagú. Mrrrr."],
+["avral","Avrál","A Gráva sötét ikre. Annak felel, aki gőggel hívja. Rrrrm."],
+["pokapoka","Pókapóka","Pók, acélhálóval és hazug alkukkal. Ne alkudj vele."],
+["zsoropocs","Zsoropócs","A varázsló, akinek a szele szétszórta a dinnyemanókat. A varázsló nem téved. Legalábbis ő így hiszi."],
+["hetedik","Hetedik","Vörös szemű egérkatona. Egy füttydaltól megtorpant."],
+["csige","Csige","Csiga a homok alól. Lassú, de mindig ott van, ahol kell."]];
+document.getElementById("cards").innerHTML=C.map(([k,n,t])=>`<button class="card" type="button" aria-pressed="false" aria-label="${n}: kártya megfordítása">
+<div class="face front"><img src="img/${k}.webp" alt="" loading="lazy"><h3>${n}</h3></div>
+<div class="face back"><h3>${n}</h3>${t}</div></button>`).join("");
+document.getElementById("cards").addEventListener("click",e=>{const c=e.target.closest(".card");if(c)c.setAttribute("aria-pressed",c.getAttribute("aria-pressed")!="true")});
+
+const el=document.getElementById("elAudio"),pb=document.getElementById("playEl");
+pb.onclick=()=>{if(el.paused){el.play().catch(()=>{});pb.textContent="❚❚ Szünet"}else{el.pause();pb.textContent="▶ Hallgasd meg az Előszót"}};
+el.onpause=el.onended=()=>pb.textContent="▶ Hallgasd meg az Előszót";
+
+const toast=document.getElementById("toast");let tt;
+const say=h=>{toast.innerHTML=h;toast.hidden=false;clearTimeout(tt);tt=setTimeout(()=>toast.hidden=true,6000)};
+let got=[];try{got=JSON.parse(localStorage.getItem("ohmaSzirom")||"[]")}catch(e){}
+const bagN=document.getElementById("bagN");
+const showBag=()=>{bagN.textContent=got.length;document.querySelectorAll(".petal").forEach(p=>p.classList.toggle("got",got.includes(+p.dataset.p)))};
+showBag();
+document.addEventListener("click",e=>{const p=e.target.closest(".petal");if(!p)return;const n=+p.dataset.p;if(got.includes(n))return;got.push(n);try{localStorage.setItem("ohmaSzirom",JSON.stringify(got))}catch(e){}showBag();
+say(got.length<7?`Megvan a ${got.length}. szirom. Még ${7-got.length} van hátra.`:`<b>Mind a hét szirom megvan!</b><br>Maa üzeni: „Ügyes vagy. Én sem találtam volna meg mindet. Ropp. Bocsánat. Eszem.”`)});
+
+// fütty game: three whistle notes via Web Audio, sequence grows to 7
+const miceEl=document.getElementById("mice"),st=document.getElementById("simonSt"),keys=[...document.querySelectorAll(".key")];
+let ac,seq=[],pos=0,busy=true,round=0;
+const drawMice=()=>miceEl.innerHTML=Array.from({length:7},(_,i)=>i<round?mouse("#8a6a4e","#2a1a14"):mouse("#6e5d52","#e0283c")).join("");
+drawMice();
+const note=k=>{try{ac=ac||new AudioContext();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();const f=[880,1175,1320][k];o.type="sine";o.frequency.setValueAtTime(f,t);if(k==2){o.frequency.linearRampToValueAtTime(f*1.25,t+.12);o.frequency.linearRampToValueAtTime(f*.9,t+.3)}g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25,t+.03);g.gain.linearRampToValueAtTime(0,t+.38);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.4)}catch(e){}
+ keys[k].classList.add("on");setTimeout(()=>keys[k].classList.remove("on"),300)};
+const playSeq=()=>{busy=true;st.textContent="Figyelj…";seq.forEach((k,i)=>setTimeout(()=>note(k),500+i*550));setTimeout(()=>{busy=false;pos=0;st.textContent="Most te jössz."},500+seq.length*550)};
+document.getElementById("simonGo").onclick=()=>{round=0;drawMice();seq=[0,0,2];playSeq()};
+keys.forEach(b=>b.onclick=()=>{const k=+b.dataset.k;note(k);if(busy)return;
+ if(k!=seq[pos]){busy=true;st.textContent="Hamis hang! Az egerek felkapják a fejüket. Kezdd újra.";round=0;drawMice();return}
+ if(++pos==seq.length){round++;drawMice();if(round==7){busy=true;st.textContent="Mind a hét egér leült. Az egyiket úgy hívják: Hetedik.";return}
+  st.textContent="Egy egér leült!";seq.push(Math.floor(Math.random()*3));setTimeout(playSeq,900)}});
+
+// quiz
+const Q=[["Maa vagyok. Két betű, meg egy apró szusszanás a végén.","Maa",["Por","Maana","Tuncsor"]],
+["Nem kő úgy szorongatni egymást, hékás!","Por",["Ohma","Durm","Neema"]],
+["Ez volt a legszebb lékelés, amit valaha láttam.","Ohma",["Neema","Tuncsor","Jómag"]],
+["Jótett helyébe jót várj!","Tejp",["Pöf","Maana","Pókapóka"]],
+["Maana. Mit tettél?","Dinné",["Ohma","Neema","Zsoropócs"]],
+["A varázsló nem téved.","Zsoropócs",["Avrál","Pókapóka","Maa"]]];
+let qi=0,score=0;const qq=document.getElementById("qq"),opts=document.getElementById("opts"),qSt=document.getElementById("qSt");
+const ask=()=>{if(qi==Q.length){qq.textContent=`${score} / ${Q.length} jó válasz.`;opts.innerHTML='<button class="opt" type="button" id="again">Még egyszer</button>';qSt.textContent=score==Q.length?"Por szerint ez nem rossz. Ennél többet Portól nem hallasz.":"Az erdő vár. Próbáld újra.";return}
+ const [q,a,w]=Q[qi];qq.textContent="„"+q+"”";qSt.textContent="";opts.innerHTML=[a,...w].sort(()=>Math.random()-.5).map(o=>`<button class="opt" type="button">${o}</button>`).join("")};
+opts.addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;if(b.id=="again"){qi=score=0;return ask()}
+ if(opts.dataset.lock)return;opts.dataset.lock=1;const ok=b.textContent==Q[qi][1];if(ok)score++;b.classList.add(ok?"ok":"no");
+ if(!ok)[...opts.children].find(x=>x.textContent==Q[qi][1]).classList.add("ok");qSt.textContent=ok?"Úgy van!":"Nem egészen.";
+ setTimeout(()=>{delete opts.dataset.lock;qi++;ask()},1400)});
+ask();
+}
+</script>
