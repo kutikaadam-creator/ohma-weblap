@@ -96,8 +96,9 @@ audio{width:100%}
 .game{background:#ffffff0d;border:1px solid #ffffff1f;border-radius:14px;padding:clamp(18px,3vw,28px)}
 .game h3{font-size:32px;margin-bottom:6px}
 .game p{color:var(--soft);margin:0 0 16px}
-.mice{display:flex;gap:6px;margin:6px 0 18px}
-.mice svg{width:100%;max-width:60px;height:auto}
+.mice{display:flex;align-items:flex-end;gap:4px;margin:6px 0 18px;min-height:90px}
+.mice img{width:auto;height:clamp(58px,9vw,88px);flex:0 1 auto;min-width:0;object-fit:contain;filter:drop-shadow(0 4px 6px #0007);transition:transform .3s}
+.mice img.ul{height:clamp(54px,8.4vw,82px);transform:translateY(2px)}
 .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
 .key{min-height:64px;border-radius:12px;border:2px solid var(--green);background:#9cc95a1a;font:600 20px "Cormorant Garamond",serif;transition:background .15s,transform .1s}
 .key.on{background:var(--green);color:#10200c;transform:scale(1.05)}
@@ -363,7 +364,6 @@ lapP.onclick=()=>pf&&pf.flipPrev();
 lapF.onclick=()=>{if(pf&&!lapF.disabled)pf.flipNext()};
 document.addEventListener("keydown",e=>{if(lap.hidden)return;if(e.key=="Escape"){LOUPE.on()?LOUPE.close():lapClose();return}if((e.key=="n"||e.key=="N")&&!e.ctrlKey&&!e.metaKey){LOUPE.toggle();return}if(e.key=="ArrowRight")lapF.click();if(e.key=="ArrowLeft")lapP.click()});
 
-const mouse=(c,eye)=>`<svg viewBox="0 0 60 50" aria-hidden="true"><ellipse cx="34" cy="34" rx="22" ry="14" fill="${c}"/><circle cx="16" cy="24" r="12" fill="${c}"/><circle cx="12" cy="11" r="7" fill="${c}"/><circle cx="12" cy="11" r="4" fill="#e9a6a6"/><circle cx="10" cy="23" r="2.4" fill="${eye}"/><circle cx="4" cy="28" r="2" fill="#2a1a14"/><path d="M55 36Q62 30 58 22" stroke="${c}" stroke-width="2.5" fill="none"/></svg>`;
 const C=[["maana","Maana","Tizennégy éves dinnyemanólány. A keze kék, ezért zsebben tartja. A mellkasában néha morajlik valami."],
 ["maa","Maa","A mesélő egér. Két betű, meg egy apró szusszanás. Mesélés közben kekszet ropogtat. Ropp. Bocsánat."],
 ["por","Por","372 éves beszélő kő, talán 373. Morcos. Számolja a köszöneteket és a bocsánatkéréseket. Csak az hallja, akiben varázslat van."],
@@ -401,7 +401,7 @@ say(got.length<7?`Megvan a ${got.length}. szirom. Még ${7-got.length} van hátr
 const miceEl=document.getElementById("mice"),st=document.getElementById("simonSt"),keys=[...document.querySelectorAll(".key")];
 let seq=[],pos=0,busy=true,round=0;const MICE=5,STEP=750;
 const WH=[1,2,3,4,5].map(n=>{const a=new Audio(`futty/f${n}.mp3`);a.preload="auto";return a});
-const drawMice=()=>miceEl.innerHTML=Array.from({length:MICE},(_,i)=>i<round?mouse("#8a6a4e","#2a1a14"):mouse("#6e5d52","#e0283c")).join("");
+const drawMice=()=>miceEl.innerHTML=Array.from({length:MICE},(_,i)=>i<round?'<img class="ul" src="img/eger_ul.webp" alt="" width="250" height="260">':'<img src="img/eger_all.webp" alt="" width="220" height="260">').join("");
 drawMice();
 const note=k=>{const a=WH[k];a.currentTime=0;a.play().catch(()=>{});
  keys[k].classList.add("on");setTimeout(()=>keys[k].classList.remove("on"),300)};
