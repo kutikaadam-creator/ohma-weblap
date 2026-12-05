@@ -98,7 +98,7 @@ audio{width:100%}
 .game p{color:var(--soft);margin:0 0 16px}
 .mice{display:flex;gap:6px;margin:6px 0 18px}
 .mice svg{width:100%;max-width:60px;height:auto}
-.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
 .key{min-height:64px;border-radius:12px;border:2px solid var(--green);background:#9cc95a1a;font:600 20px "Cormorant Garamond",serif;transition:background .15s,transform .1s}
 .key.on{background:var(--green);color:#10200c;transform:scale(1.05)}
 .status{min-height:1.6em;margin-top:14px;font-style:italic;color:var(--gold)}
@@ -188,12 +188,14 @@ footer small{color:#2a1a14;font-size:16px}
     <div class="games">
       <div class="game">
         <h3>Fütty-fütty-firüttyü</h3>
-        <p>A vörös szemű egérkatonák megtorpannak, ha meghallják Goloviem füttydalát. Hallgasd meg, aztán fütyüld vissza. Minden sikeres körrel egy egér leül.</p>
+        <p>A vörös szemű egérkatonák megtorpannak, ha meghallják Goloviem füttydalát. Hallgasd meg, aztán fütyüld vissza. Minden sikeres körrel egy egér leül. Öt egeret kell leültetned.</p>
         <div class="mice" id="mice" aria-label="Egérkatonák"></div>
         <div class="keys">
           <button class="key" data-k="0" type="button">fütty</button>
-          <button class="key" data-k="1" type="button">fütty</button>
+          <button class="key" data-k="1" type="button">füü</button>
           <button class="key" data-k="2" type="button">firüttyü</button>
+          <button class="key" data-k="3" type="button">fityi-fity</button>
+          <button class="key" data-k="4" type="button">fiüjj</button>
         </div>
         <div class="btns" style="margin-top:14px"><button class="btn" id="simonGo" type="button">Kezdjük</button></div>
         <p class="status" id="simonSt" aria-live="polite"></p>
@@ -395,19 +397,20 @@ showBag();
 document.addEventListener("click",e=>{const p=e.target.closest(".petal");if(!p)return;const n=+p.dataset.p;if(got.includes(n))return;got.push(n);try{localStorage.setItem("ohmaSzirom",JSON.stringify(got))}catch(e){}showBag();
 say(got.length<7?`Megvan a ${got.length}. szirom. Még ${7-got.length} van hátra.`:`<b>Mind a hét szirom megvan!</b><br>Maa üzeni: „Ügyes vagy. Én sem találtam volna meg mindet. Ropp. Bocsánat. Eszem.”`)});
 
-// fütty game: three whistle notes via Web Audio, sequence grows to 7
+// fütty game: five whistles (C6 D6 E6 G6 A6 mp3), five rounds
 const miceEl=document.getElementById("mice"),st=document.getElementById("simonSt"),keys=[...document.querySelectorAll(".key")];
-let ac,seq=[],pos=0,busy=true,round=0;
-const drawMice=()=>miceEl.innerHTML=Array.from({length:7},(_,i)=>i<round?mouse("#8a6a4e","#2a1a14"):mouse("#6e5d52","#e0283c")).join("");
+let seq=[],pos=0,busy=true,round=0;const MICE=5,STEP=750;
+const WH=[1,2,3,4,5].map(n=>{const a=new Audio(`futty/f${n}.mp3`);a.preload="auto";return a});
+const drawMice=()=>miceEl.innerHTML=Array.from({length:MICE},(_,i)=>i<round?mouse("#8a6a4e","#2a1a14"):mouse("#6e5d52","#e0283c")).join("");
 drawMice();
-const note=k=>{try{ac=ac||new AudioContext();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();const f=[880,1175,1320][k];o.type="sine";o.frequency.setValueAtTime(f,t);if(k==2){o.frequency.linearRampToValueAtTime(f*1.25,t+.12);o.frequency.linearRampToValueAtTime(f*.9,t+.3)}g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25,t+.03);g.gain.linearRampToValueAtTime(0,t+.38);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.4)}catch(e){}
+const note=k=>{const a=WH[k];a.currentTime=0;a.play().catch(()=>{});
  keys[k].classList.add("on");setTimeout(()=>keys[k].classList.remove("on"),300)};
-const playSeq=()=>{busy=true;st.textContent="Figyelj…";seq.forEach((k,i)=>setTimeout(()=>note(k),500+i*550));setTimeout(()=>{busy=false;pos=0;st.textContent="Most te jössz."},500+seq.length*550)};
+const playSeq=()=>{busy=true;st.textContent="Figyelj…";seq.forEach((k,i)=>setTimeout(()=>note(k),500+i*STEP));setTimeout(()=>{busy=false;pos=0;st.textContent="Most te jössz."},500+seq.length*STEP)};
 document.getElementById("simonGo").onclick=()=>{round=0;drawMice();seq=[0,0,2];playSeq()};
 keys.forEach(b=>b.onclick=()=>{const k=+b.dataset.k;note(k);if(busy)return;
  if(k!=seq[pos]){busy=true;st.textContent="Hamis hang! Az egerek felkapják a fejüket. Kezdd újra.";round=0;drawMice();return}
- if(++pos==seq.length){round++;drawMice();if(round==7){busy=true;st.textContent="Mind a hét egér leült. Az egyiket úgy hívják: Hetedik.";return}
-  st.textContent="Egy egér leült!";seq.push(Math.floor(Math.random()*3));setTimeout(playSeq,900)}});
+ if(++pos==seq.length){round++;drawMice();if(round==MICE){busy=true;st.textContent="Mind az öt egér leült. Az egyiket úgy hívják: Hetedik.";return}
+  st.textContent="Egy egér leült!";seq.push(Math.floor(Math.random()*WH.length));setTimeout(playSeq,900)}});
 
 // quiz
 const Q=[["Maa vagyok. Két betű, meg egy apró szusszanás a végén.","Maa",["Por","Maana","Tuncsor"]],
