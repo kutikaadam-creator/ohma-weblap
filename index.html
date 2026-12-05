@@ -99,9 +99,10 @@ audio{width:100%}
 .mice{display:flex;align-items:flex-end;gap:4px;margin:6px 0 18px;min-height:90px}
 .mice img{width:auto;height:clamp(58px,9vw,88px);flex:0 1 auto;min-width:0;object-fit:contain;filter:drop-shadow(0 4px 6px #0007);transition:transform .3s}
 .mice img.ul{height:clamp(54px,8.4vw,82px);transform:translateY(2px)}
-.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
-.key{min-height:64px;border-radius:12px;border:2px solid var(--green);background:#9cc95a1a;font:600 20px "Cormorant Garamond",serif;transition:background .15s,transform .1s}
-.key.on{background:var(--green);color:#10200c;transform:scale(1.05)}
+.keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(5px,1.2vw,10px)}
+.key{--c:var(--green);min-height:64px;padding:4px 2px;border-radius:12px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--ink);font:600 clamp(14px,2.2vw,20px)/1.1 "Cormorant Garamond",serif;overflow-wrap:anywhere;transition:background .15s,transform .1s}
+.key:nth-child(2){--c:#e8c36a}.key:nth-child(3){--c:#e86a5e}.key:nth-child(4){--c:#5fb0e8}.key:nth-child(5){--c:#b58ae6}
+.key.on{background:var(--c);color:#10200c;transform:scale(1.05)}
 .status{min-height:1.6em;margin-top:14px;font-style:italic;color:var(--gold)}
 .qq{font:italic 500 26px/1.25 "Cormorant Garamond",serif;margin:4px 0 16px;min-height:2.6em}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -189,7 +190,7 @@ footer small{color:#2a1a14;font-size:16px}
     <div class="games">
       <div class="game">
         <h3>Fütty-fütty-firüttyü</h3>
-        <p>A vörös szemű egérkatonák megtorpannak, ha meghallják Goloviem füttydalát. Hallgasd meg, aztán fütyüld vissza. Minden sikeres körrel egy egér leül. Öt egeret kell leültetned.</p>
+        <p>A vörös szemű egérkatonák megtorpannak, ha meghallják Goloviem füttydalát. Hallgasd meg, aztán fütyüld vissza. Minden sikeres körrel egy egér leül. Hét egeret kell leültetned.</p>
         <div class="mice" id="mice" aria-label="Egérkatonák"></div>
         <div class="keys">
           <button class="key" data-k="0" type="button">fütty</button>
@@ -399,7 +400,7 @@ say(got.length<7?`Megvan a ${got.length}. szirom. Még ${7-got.length} van hátr
 
 // fütty game: five whistles (C6 D6 E6 G6 A6 mp3), five rounds
 const miceEl=document.getElementById("mice"),st=document.getElementById("simonSt"),keys=[...document.querySelectorAll(".key")];
-let seq=[],pos=0,busy=true,round=0;const MICE=5,STEP=750;
+let seq=[],pos=0,busy=true,round=0;const MICE=7,STEP=750;
 const WH=[1,2,3,4,5].map(n=>{const a=new Audio(`futty/f${n}.mp3`);a.preload="auto";return a});
 const drawMice=()=>miceEl.innerHTML=Array.from({length:MICE},(_,i)=>i<round?'<img class="ul" src="img/eger_ul.webp" alt="" width="250" height="260">':'<img src="img/eger_all.webp" alt="" width="220" height="260">').join("");
 drawMice();
@@ -409,7 +410,7 @@ const playSeq=()=>{busy=true;st.textContent="Figyelj…";seq.forEach((k,i)=>setT
 document.getElementById("simonGo").onclick=()=>{round=0;drawMice();seq=[0,0,2];playSeq()};
 keys.forEach(b=>b.onclick=()=>{const k=+b.dataset.k;note(k);if(busy)return;
  if(k!=seq[pos]){busy=true;st.textContent="Hamis hang! Az egerek felkapják a fejüket. Kezdd újra.";round=0;drawMice();return}
- if(++pos==seq.length){round++;drawMice();if(round==MICE){busy=true;st.textContent="Mind az öt egér leült. Az egyiket úgy hívják: Hetedik.";return}
+ if(++pos==seq.length){round++;drawMice();if(round==MICE){busy=true;st.textContent="Mind a hét egér leült. Az egyiket úgy hívják: Hetedik.";return}
   st.textContent="Egy egér leült!";seq.push(Math.floor(Math.random()*WH.length));setTimeout(playSeq,900)}});
 
 // quiz
