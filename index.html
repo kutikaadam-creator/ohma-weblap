@@ -183,6 +183,8 @@ footer small{color:#2a1a14;font-size:16px}
 
 <header class="hero band" id="hero">
   <button class="hs" type="button" data-hs="erdo" data-box="560,520,1000,1000" aria-label="Erdő hangja (ki/be)"></button>
+  <button class="hs" type="button" data-hs="erdo" data-box="380,110,760,430" aria-label="Erdő hangja (ki/be)"></button>
+  <button class="hs" type="button" data-hs="erdo" data-box="1340,300,1720,430" aria-label="Erdő hangja (ki/be)"></button>
   <button class="hs" type="button" data-hs="horkolas" data-box="1130,150,1390,320" aria-label="Dőrme horkol"></button>
   <button class="hs" type="button" data-hs="csudamadar" data-box="1390,70,1660,300" aria-label="Csudamadár-vers"></button>
   <div class="in">
@@ -336,7 +338,7 @@ document.addEventListener("play",e=>document.querySelectorAll("audio").forEach(a
  const place=()=>{const W=hero.clientWidth,H=hero.clientHeight,k=Math.max(W/IW,H/IH),ox=(W-IW*k)*PX,oy=(H-IH*k)*PY;
   hs.forEach(b=>{const[x1,y1,x2,y2]=b.dataset.box.split(",").map(Number);Object.assign(b.style,{left:ox+x1*k+"px",top:oy+y1*k+"px",width:(x2-x1)*k+"px",height:(y2-y1)*k+"px"})})};
  place();addEventListener("resize",place);
- const S={};hs.forEach(b=>{const a=S[b.dataset.hs]=new Audio(`hang_hotspot/${b.dataset.hs}.mp3`);a.preload="none";a.loop=b.dataset.hs=="erdo";
+ const S={};hs.forEach(b=>{const n=b.dataset.hs,a=S[n]||(S[n]=new Audio(`hang_hotspot/${n}.mp3`));a.preload="none";a.loop=n=="erdo";
   b.onclick=()=>{if(a.paused){a.currentTime=a.loop?a.currentTime:0;a.play().catch(()=>{})}else a.pause()}})}
 // music picker in the nav: Ableton tracks (zene/z01..z14), one shared <audio> so the global "pause others" rule applies
 {const M=[["Lezáró zenék",[["Lezáró – nagyon jó",194],["Lezáró – imádom",193],["Lezáró zene",196],["Lezáró – csendes",154],["Lezáró – Darken Insomnia",208],["Lezáró – Darken Insomnia 2",165],["Lezáró – analóg",89],["Lezáró – vad",220]]],["A legjobbak",[["Bandukló ütem",141],["Tanita – altfuvolával",272],["Varázslatos szívdobogás",136],["Konga",52],["Akció",174],["Elvont ambient techno",479]]]];
