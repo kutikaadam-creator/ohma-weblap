@@ -31,8 +31,8 @@ nav a{color:var(--soft);text-decoration:none;padding:6px 0}
 nav a:hover{color:var(--ink)}
 .musBtn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 14px;border-radius:999px;border:1.5px solid var(--gold);background:transparent;color:var(--gold);font:inherit;cursor:pointer}
 .musBtn[aria-expanded=true],.musBtn.on{background:var(--gold);color:#1b140a}
-.muteBtn{width:36px;height:36px;display:inline-grid;place-items:center;padding:0;border-radius:50%;border:1.5px solid var(--gold);background:transparent;color:var(--gold);font-size:17px;cursor:pointer}
-.muteBtn:hover,.muteBtn:focus-visible{background:#e8c36a26}
+.muteBtn{width:36px;height:36px;display:inline-grid;place-items:center;padding:0;border:0;background:none;color:var(--soft);cursor:pointer}
+.muteBtn:hover,.muteBtn:focus-visible{color:var(--ink)}
 .mus{position:absolute;right:max(5vw,16px);top:calc(100% + 6px);width:min(380px,calc(100vw - 32px));max-height:min(70vh,560px);display:flex;flex-direction:column;background:#0b1510f5;border:1px solid #ffffff26;border-radius:14px;box-shadow:0 18px 40px #000a;padding:12px}
 .musNow{font-style:italic;color:var(--gold);margin:0 0 6px;min-height:1.3em}
 .musCtl{display:flex;align-items:center;gap:8px}
@@ -176,7 +176,7 @@ footer small{color:#2a1a14;font-size:16px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.face,.petal,.key{transition:none}}
 </style>
 
-<nav aria-label="Fő menü"><a class="nlogo" href="#top"><img src="img/logo.webp" alt="Ohma – vissza az elejére" width="1100" height="600"></a><a href="#kotetek">Kötetek</a><a href="#szereplok">Szereplők</a><a href="#hallgasd">Hallgasd</a><a href="#jatekok">Játékok</a><a href="#szerzo">A szerző</a><button class="muteBtn" id="muteBtn" type="button" aria-label="Minden hang elhalkítása és leállítása" title="Minden hang elhalkítása">🔇</button><button class="musBtn" id="musBtn" type="button" aria-expanded="false" aria-controls="mus">♫ Zene</button>
+<nav aria-label="Fő menü"><a class="nlogo" href="#top"><img src="img/logo.webp" alt="Ohma – vissza az elejére" width="1100" height="600"></a><a href="#kotetek">Kötetek</a><a href="#szereplok">Szereplők</a><a href="#hallgasd">Hallgasd</a><a href="#jatekok">Játékok</a><a href="#szerzo">A szerző</a><button class="musBtn" id="musBtn" type="button" aria-expanded="false" aria-controls="mus">♫ Zene</button><button class="muteBtn" id="muteBtn" type="button" aria-label="Minden hang elhalkítása és leállítása" title="Minden hang elhalkítása"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg></button>
 <div class="mus" id="mus" hidden role="dialog" aria-label="Zeneválasztó">
  <p class="musNow" id="musNow" aria-live="polite">Válassz egy zenét!</p>
  <div class="musCtl"><button id="musPrev" type="button" aria-label="Előző">⏮</button><button id="musPlay" type="button" aria-label="Lejátszás">▶</button><button id="musNext" type="button" aria-label="Következő">⏭</button>
