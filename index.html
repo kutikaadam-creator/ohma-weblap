@@ -46,7 +46,10 @@ nav a:hover{color:var(--ink)}
 .mus h4{margin:10px 6px 2px;font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
 .hero{position:relative;min-height:min(92svh,860px);display:grid;align-items:end;background:#0b1510 url(img/erdo.webp?v=2) 72% 30%/cover}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#08120cdd 0,#08120c99 45%,#08120c00 75%),linear-gradient(0deg,#0f1d14 0,#0f1d1400 35%)}
-.hero .in{position:relative;z-index:1;width:100%}
+.hero .in{position:relative;z-index:2;width:100%;pointer-events:none}
+.hero .in :is(a,button,audio){pointer-events:auto}
+.hs{position:absolute;z-index:1;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hs:focus-visible{outline:2px dashed var(--gold);outline-offset:2px}
 .hero h1{font-size:clamp(64px,11vw,150px);font-weight:700;color:var(--ink)}
 .hero .logo{display:block;width:clamp(240px,38vw,520px);height:auto;margin-left:-.06em;filter:drop-shadow(0 4px 14px #0009)}
 .hero h1 span{display:block;font-size:.3em;font-weight:500;font-style:italic;color:var(--gold);margin-top:.2em}
@@ -178,7 +181,10 @@ footer small{color:#2a1a14;font-size:16px}
  <audio id="musAud" preload="none"></audio>
 </div></nav>
 
-<header class="hero band">
+<header class="hero band" id="hero">
+  <button class="hs" type="button" data-hs="erdo" data-box="560,520,1000,1000" aria-label="Erdő hangja (ki/be)"></button>
+  <button class="hs" type="button" data-hs="horkolas" data-box="1130,150,1390,320" aria-label="Dőrme horkol"></button>
+  <button class="hs" type="button" data-hs="csudamadar" data-box="1390,70,1660,300" aria-label="Csudamadár-vers"></button>
   <div class="in">
     <h1><img class="logo" src="img/logo.webp" alt="Ohma" width="1100" height="600"><span>A varázserdő kalandjai</span></h1>
     <p class="quote">„Maa vagyok. Két betű, meg egy apró szusszanás a végén.”<small>Hét kötet esti felolvasásra, 10–20 éveseknek. Mesél: Maa, az egér.</small></p>
@@ -325,6 +331,13 @@ document.getElementById("orderBundle").onclick=()=>{ordBoxes.forEach(b=>b.checke
 
 document.getElementById("audios").innerHTML=V.map((v,i)=>`<div class="aud"><h3>${esc(v[1])}</h3><p>${v[0]}</p><audio controls preload="none" src="lapozo/hang/k${i+1}.mp3"></audio></div>`).join("");
 document.addEventListener("play",e=>document.querySelectorAll("audio").forEach(a=>a!=e.target&&a.pause()),true);
+// hidden hotspots on the hero picture (img/erdo.webp 2000x1125, background cover at 72% 30%): boxes are in image pixels
+{const hero=document.getElementById("hero"),hs=[...hero.querySelectorAll(".hs")],IW=2000,IH=1125,PX=.72,PY=.30;
+ const place=()=>{const W=hero.clientWidth,H=hero.clientHeight,k=Math.max(W/IW,H/IH),ox=(W-IW*k)*PX,oy=(H-IH*k)*PY;
+  hs.forEach(b=>{const[x1,y1,x2,y2]=b.dataset.box.split(",").map(Number);Object.assign(b.style,{left:ox+x1*k+"px",top:oy+y1*k+"px",width:(x2-x1)*k+"px",height:(y2-y1)*k+"px"})})};
+ place();addEventListener("resize",place);
+ const S={};hs.forEach(b=>{const a=S[b.dataset.hs]=new Audio(`hang_hotspot/${b.dataset.hs}.mp3`);a.preload="none";a.loop=b.dataset.hs=="erdo";
+  b.onclick=()=>{if(a.paused){a.currentTime=a.loop?a.currentTime:0;a.play().catch(()=>{})}else a.pause()}})}
 // music picker in the nav: Ableton tracks (zene/z01..z14), one shared <audio> so the global "pause others" rule applies
 {const M=[["Lezáró zenék",[["Lezáró – nagyon jó",194],["Lezáró – imádom",193],["Lezáró zene",196],["Lezáró – csendes",154],["Lezáró – Darken Insomnia",208],["Lezáró – Darken Insomnia 2",165],["Lezáró – analóg",89],["Lezáró – vad",220]]],["A legjobbak",[["Bandukló ütem",141],["Tanita – altfuvolával",272],["Varázslatos szívdobogás",136],["Konga",52],["Akció",174],["Elvont ambient techno",479]]]];
  const T=M.flatMap(g=>g[1]),$=id=>document.getElementById(id),btn=$("musBtn"),box=$("mus"),au=$("musAud"),play=$("musPlay"),seek=$("musSeek"),tm=$("musT"),now=$("musNow");
