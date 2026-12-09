@@ -361,7 +361,7 @@ document.addEventListener("play",e=>document.querySelectorAll("audio").forEach(a
  const S={};hs.forEach(b=>{const n=b.dataset.hs,a=S[n]||(S[n]=new Audio(`hang_hotspot/${n}.mp3`));a.preload="none";a.loop=n=="erdo";
   b.onclick=()=>{if(a.paused){a.currentTime=a.loop?a.currentTime:0;a.play().catch(()=>{})}else a.pause()}})}
 // music picker in the nav: Ableton tracks (zene/z01..z14), one shared <audio> so the global "pause others" rule applies
-{const M=[["Lezáró zenék",[["Lezáró – nagyon jó",194],["Lezáró – imádom",193],["Lezáró zene",196],["Lezáró – csendes",154],["Lezáró – Darken Insomnia",208],["Lezáró – Darken Insomnia 2",165],["Lezáró – analóg",89],["Lezáró – vad",220]]],["A legjobbak",[["Bandukló ütem",141],["Tanita – altfuvolával",272],["Varázslatos szívdobogás",136],["Konga",52],["Akció",174],["Elvont ambient techno",479]]]];
+{const M=[["Hangulat zenék",[["A varázserdő alkonya",194],["Maa altatója",193],["Dinnyemag álma",196],["Por hallgatása",154],["Avrál árnyéka",208],["A kristálygömb titka",165],["Hetedik fütyülése",89],["Az egérkirály menete",220]]],["A legjobbak",[["Maana vándorútja",141],["Neema altatódala",272],["A morajlás",136],["Kövimanók dobjai",52],["A torony ostroma",174],["A Trahandem árama",479]]]];
  const T=M.flatMap(g=>g[1]),$=id=>document.getElementById(id),btn=$("musBtn"),box=$("mus"),au=$("musAud"),play=$("musPlay"),seek=$("musSeek"),tm=$("musT"),now=$("musNow");
  const fmt=s=>(s=Math.max(0,Math.floor(s||0)),Math.floor(s/60)+":"+String(s%60).padStart(2,"0"));
  let k=0,cur=-1;$("musList").innerHTML=M.map(g=>`<li><h4>${g[0]}</h4></li>`+g[1].map(t=>{const i=k++;return `<li><button type="button" data-mus="${i}"><span>${esc(t[0])}</span><small>${fmt(t[1])}</small></button></li>`}).join("")).join("");
