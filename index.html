@@ -53,7 +53,7 @@ nav a:hover{color:var(--ink)}
 .hero .in{position:relative;z-index:2;width:100%;pointer-events:none}
 .hero .in :is(a,button,audio){pointer-events:auto}
 .hs{position:absolute;z-index:1;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.hs:focus-visible{outline:2px dashed var(--gold);outline-offset:2px}
+.hs:focus-visible{outline:2px dashed var(--gold);outline-offset:2px}.sunDlg{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#050a07b3;backdrop-filter:blur(3px)}.sunBox{width:min(92vw,360px);background:#122a1c;border:1px solid var(--gold);border-radius:16px;padding:22px;box-shadow:0 20px 50px #000c}.sunBox h3{font-size:28px;margin-bottom:10px;color:var(--gold)}.sunBox input{width:100%;min-height:46px;border-radius:10px;border:1.5px solid #ffffff40;background:#ffffff0d;color:var(--ink);padding:8px 12px;font:inherit;font-size:17px}.sunBox .btns{margin-top:14px;justify-content:flex-end}.sunMsg{min-height:1.4em;margin:8px 0 0;color:#ff8a8a;font-size:15px}
 .hero h1{font-size:clamp(64px,11vw,150px);font-weight:700;color:var(--ink)}
 .hero .logo{display:block;width:clamp(240px,38vw,520px);height:auto;margin-left:-.06em;filter:drop-shadow(0 4px 14px #0009)}
 .hero h1 span{display:block;font-size:.3em;font-weight:500;font-style:italic;color:var(--gold);margin-top:.2em}
@@ -197,7 +197,7 @@ footer small{color:#2a1a14;font-size:16px}
   <button class="hs" type="button" data-hs="erdo" data-box="380,110,760,430" aria-label="Erdő hangja (ki/be)"></button>
   <button class="hs" type="button" data-hs="erdo" data-box="1340,300,1720,430" aria-label="Erdő hangja (ki/be)"></button>
   <button class="hs" type="button" data-hs="horkolas" data-box="1130,150,1390,320" aria-label="Dőrme horkol"></button>
-  <button class="hs" type="button" data-hs="csudamadar" data-box="1390,70,1660,300" aria-label="Csudamadár-vers"></button>
+  <button class="hs" type="button" data-hs="csudamadar" data-box="1390,70,1660,300" aria-label="Csudamadár-vers"></button><button class="hs" type="button" id="sunHs" data-box="1280,765,1450,890" aria-label="Napkorong"></button>
   <div class="in">
     <h1><img class="logo" src="img/logo.webp" alt="Ohma" width="1100" height="600"><span>A varázserdő kalandjai</span></h1>
     <p class="quote">„Maa vagyok. Két betű, meg egy apró szusszanás a végén.”<small>Hét kötet esti felolvasásra, 10–20 éveseknek. Történet a szabadság, elfogadás és az összetartás erejéről.</small></p>
@@ -276,7 +276,7 @@ footer small{color:#2a1a14;font-size:16px}
 </footer>
 
 <div class="bag" aria-live="polite"><svg viewBox="0 0 20 20"><path d="M10 2C15 6 17 12 10 18 3 12 5 6 10 2Z" fill="#c8203a"/></svg><span id="bagN">0</span>/7 szirom</div>
-<div class="toast" id="toast" hidden></div>
+<div class="toast" id="toast" hidden></div><div class="sunDlg" id="sunDlg" hidden role="dialog" aria-modal="true" aria-labelledby="sunT"><form class="sunBox" id="sunForm"><h3 id="sunT">☀ Napkapu</h3><input type="password" id="sunPw" autocomplete="off" placeholder="Jelszó" aria-label="Jelszó"><p class="sunMsg" id="sunMsg" aria-live="polite"></p><div class="btns"><button class="btn" type="button" id="sunX">Mégse</button><button class="btn solid" type="submit">Belépés</button></div></form></div>
 <div class="lap" id="lap" hidden role="dialog" aria-modal="true" aria-labelledby="lapT">
   <div class="lapBar"><h3 id="lapT"></h3><span class="lapN" id="lapN" aria-live="polite"></span><button class="btn solid" id="lapA" type="button">▶ Hallgasd, míg lapozol</button><button class="btn" id="lapX" type="button">Bezár</button></div>
   <audio id="lapAud" preload="none"></audio>
@@ -357,9 +357,9 @@ document.addEventListener("play",e=>document.querySelectorAll("audio").forEach(a
  const place=()=>{const W=hero.clientWidth,H=hero.clientHeight,k=Math.max(W/IW,H/IH),ox=(W-IW*k)*PX,oy=(H-IH*k)*PY;
   hs.forEach(b=>{const[x1,y1,x2,y2]=b.dataset.box.split(",").map(Number);Object.assign(b.style,{left:ox+x1*k+"px",top:oy+y1*k+"px",width:(x2-x1)*k+"px",height:(y2-y1)*k+"px"})})};
  place();addEventListener("resize",place);
- const S={};hs.forEach(b=>{const n=b.dataset.hs,a=S[n]||(S[n]=new Audio(`hang_hotspot/${n}.mp3`));a.preload="none";a.loop=n=="erdo";
+ const S={};hs.filter(b=>b.dataset.hs).forEach(b=>{const n=b.dataset.hs,a=S[n]||(S[n]=new Audio(`hang_hotspot/${n}.mp3`));a.preload="none";a.loop=n=="erdo";
   b.onclick=()=>{if(a.paused){a.currentTime=a.loop?a.currentTime:0;a.play().catch(()=>{})}else{a.pause();if(n=="erdo")Object.values(S).forEach(o=>{if(o!==a)o.pause()})}}})}
-// music picker in the nav: Ableton tracks (zene/z01..z14), one shared <audio> so the global "pause others" rule applies
+{const SHOP_URL="https://ohma-shop.ohma-mese.workers.dev",dlg=document.getElementById("sunDlg"),pw=document.getElementById("sunPw"),msg=document.getElementById("sunMsg");const close=()=>{dlg.hidden=true;pw.value="";msg.textContent=""};document.getElementById("sunHs").onclick=()=>{dlg.hidden=false;setTimeout(()=>pw.focus(),30)};document.getElementById("sunX").onclick=close;dlg.addEventListener("click",e=>{if(e.target===dlg)close()});document.addEventListener("keydown",e=>{if(e.key=="Escape"&&!dlg.hidden)close()});document.getElementById("sunForm").onsubmit=async e=>{e.preventDefault();if(!pw.value)return;msg.textContent="Ellenőrzés…";try{const r=await fetch(SHOP_URL+"/api/tester-login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:pw.value})});const d=await r.json().catch(()=>({}));if(r.ok&&d.libraryUrl){location.href=d.libraryUrl;return}msg.textContent=d.error||"Hibás jelszó."}catch(x){msg.textContent="Az OHMA shop most nem érhető el."}}} // music picker in the nav: Ableton tracks (zene/z01..z14), one shared <audio> so the global "pause others" rule applies
 {const M=[["Hangulat zenék",[["A varázserdő alkonya",194],["Maa altatója",193],["Dinnyemag álma",196],["Por hallgatása",154],["Avrál árnyéka",208],["A kristálygömb titka",165],["Hetedik fütyülése",89],["Az egérkirály menete",220]]],["A legjobbak",[["Maana vándorútja",141],["Neema altatódala",272],["A morajlás",136],["Kövimanók dobjai",52],["A torony ostroma",174],["A Trahandem árama",479]]]];
  const T=M.flatMap(g=>g[1]),$=id=>document.getElementById(id),btn=$("musBtn"),box=$("mus"),au=$("musAud"),play=$("musPlay"),seek=$("musSeek"),tm=$("musT"),now=$("musNow");
  const fmt=s=>(s=Math.max(0,Math.floor(s||0)),Math.floor(s/60)+":"+String(s%60).padStart(2,"0"));
