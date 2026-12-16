@@ -153,33 +153,8 @@ footer{background:linear-gradient(180deg,#101525,#3a2a3e 45%,#e8b27a);text-align
 footer p{font:italic 500 clamp(24px,3vw,34px)/1.3 "Cormorant Garamond",serif;margin:0 0 10px}
 footer small{color:#2a1a14;font-size:16px}
 .peek{margin-top:22px}
-.lap{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:#07100b;padding:max(10px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
-.lapBar{position:relative;display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:4px 4px 10px}
-.lapTeaser{position:absolute;left:50%;top:50%;transform:translate(-50%,-60%);margin:0;color:var(--gold);font-style:italic;font-size:clamp(17px,1.6vw,21px);white-space:nowrap;pointer-events:none}
-@media(max-width:1150px){.lapTeaser{position:static;transform:none;order:9;flex-basis:100%;text-align:center;white-space:normal}}
-.lapBar h3{font-size:clamp(24px,3vw,32px);margin-right:auto}
-.lapN{color:var(--soft);font-size:16px}
-.lapStage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.lapHold{position:relative;margin:auto}
-.lapHold .page{background:#f3ead2;overflow:hidden}
-.lapHold .page img{width:100%;height:100%;object-fit:cover;display:block}
-.lapHold .page::after,.loupe-paper{content:"";position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;background:url(lapozo/papir.webp) center/100% 100% no-repeat;mix-blend-mode:multiply;opacity:.58}
-.lapHold .page::after{z-index:2}
-.lapHold .page.--left::after{transform:scaleX(-1)}
-.lapHold .page.--left{box-shadow:inset -14px 0 22px -16px #0009}
-.lapHold .page.--right{box-shadow:inset 14px 0 22px -16px #0009}
-.loupe-tab{position:fixed;right:0;top:50%;z-index:62;width:92px;height:112px;margin-top:-56px;padding:0;display:flex;align-items:center;justify-content:center;background:#1d3a22;border:1px solid var(--gold);border-right:0;border-radius:56px 0 0 56px;cursor:grab;touch-action:none;box-shadow:0 6px 22px #0008;transform:translateX(14px);transition:transform .22s}
-.loupe-tab:hover,.loupe-tab:focus-visible,.loupe-tab[aria-pressed=true]{transform:none}
-.loupe-tab img{height:100px;width:auto;pointer-events:none;filter:drop-shadow(0 3px 4px #0009)}
-.loupe-shade{position:fixed;inset:0;z-index:60;cursor:grabbing;touch-action:none;background:#0509058c;backdrop-filter:blur(2.5px)}
-.loupe{position:fixed;left:0;top:0;z-index:61;pointer-events:none}
-.loupe-glass{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#10170f}
-.loupe-glass img{position:absolute;max-width:none;display:block;border-radius:2px}
-.loupe-frame{position:absolute;max-width:none;display:block;filter:drop-shadow(0 22px 26px #0009)}
-@media(max-width:600px){.loupe-tab{width:64px;height:80px;margin-top:-40px}.loupe-tab img{height:70px}}
-.lapNav{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;padding-top:10px}
-.lapNav .btn:disabled{opacity:.35;cursor:default}
-.lapEnd{color:var(--gold);font-style:italic;text-align:center;margin:0}
+.lap{position:fixed;inset:0;z-index:50;background:#10170f}
+.lap iframe{width:100%;height:100%;border:0;display:block}
 @media(max-width:720px){.hero::after{background:linear-gradient(0deg,#0f1d14 0,#08120cdd 45%,#08120c00 85%)}.vol,.vol.r,.author{grid-template-columns:1fr}.vol .covwrap,.vol.r .covwrap{order:0;max-width:240px}.fan .cov{margin-inline:-4%}nav a{font-size:15px}.opts{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.face,.petal,.key{transition:none}}
 </style>
@@ -279,22 +254,8 @@ footer small{color:#2a1a14;font-size:16px}
 
 <div class="bag" aria-live="polite"><svg viewBox="0 0 20 20"><path d="M10 2C15 6 17 12 10 18 3 12 5 6 10 2Z" fill="#c8203a"/></svg><span id="bagN">0</span>/7 szirom</div>
 <div class="toast" id="toast" hidden></div><div class="sunDlg" id="sunDlg" hidden role="dialog" aria-modal="true" aria-labelledby="sunT"><form class="sunBox" id="sunForm"><h3 id="sunT">☀ Napkapu</h3><input type="password" id="sunPw" autocomplete="off" placeholder="Jelszó" aria-label="Jelszó"><p class="sunMsg" id="sunMsg" aria-live="polite"></p><div class="btns"><button class="btn" type="button" id="sunX">Mégse</button><button class="btn solid" type="submit">Belépés</button></div></form></div>
-<div class="lap" id="lap" hidden role="dialog" aria-modal="true" aria-labelledby="lapT">
-  <div class="lapBar"><h3 id="lapT"></h3><p class="lapTeaser">Ízelítésképp a teljes kötet első néhány oldala!</p><span class="lapN" id="lapN" aria-live="polite"></span><button class="btn solid" id="lapA" type="button">▶ Hallgasd, míg lapozol</button><button class="btn" id="lapX" type="button">Bezár</button></div>
-  <audio id="lapAud" preload="none"></audio>
-  <div class="lapStage" id="lapStage"></div>
-  <div class="loupe-shade" id="loupeShade" title="Görgő: nagyítás · kattintás vagy Esc: eltesz" hidden></div>
-  <div class="loupe" id="loupe" hidden><div class="loupe-glass" id="loupeGlass"></div><img class="loupe-frame" id="loupeFrame" src="lapozo/loupe2.webp" alt=""></div>
-  <button class="loupe-tab" id="loupeTab" type="button" aria-pressed="false" aria-label="Nagyító elővétele" title="Nagyító (N): húzd a lapok fölé"><img src="lapozo/loupe2.webp" alt=""></button>
-  <div class="lapNav">
-    <button class="btn" id="lapP" type="button">‹ Vissza</button>
-    <button class="btn solid" id="lapF" type="button">Lapozz ›</button>
-    <button class="btn neon" id="lapBuy" type="button" hidden>Folytasd! Megrendelem a kötet teljes digitális verzióját!</button>
-    <p class="lapEnd" id="lapEnd" hidden>Eddig tart a minta, a folytatás már vár!</p>
-  </div>
-</div>
+<div class="lap" id="lap" hidden role="dialog" aria-modal="true" aria-label="Belelapozás"><button id="lapOrder" type="button" hidden></button></div>
 
-<script src="lapozo/page-flip.matt.js"></script>
 <script>
 // track every audio that ever plays (incl. new Audio() objects outside the DOM) so the mute button can fade them all out
 const ALL_AUD=new Set();{const pl=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){ALL_AUD.add(this);return pl.apply(this,arguments)}}
@@ -383,72 +344,15 @@ document.addEventListener("play",e=>document.querySelectorAll("audio").forEach(a
  document.addEventListener("keydown",e=>{if(e.key=="Escape"&&!box.hidden){show(false);btn.focus()}})}
 
 
-// flipbook preview: first 8 pages of each volume, max 3 page turns
-const lap=document.getElementById("lap"),lapStage=document.getElementById("lapStage"),lapN=document.getElementById("lapN"),lapEnd=document.getElementById("lapEnd"),lapP=document.getElementById("lapP"),lapF=document.getElementById("lapF");
-const MAXF=3,RATIO=1071/1516;let pf=null,lapFrom=null,lastSnd=0;
-const used=i=>pf&&pf.getOrientation()=="portrait"?i:Math.ceil(i/2);
-const lapUpd=()=>{const i=pf.getCurrentPageIndex(),u=used(i);lapN.textContent=`${u} / ${MAXF} lapozás`;lapP.disabled=i==0;lapF.disabled=lapF.hidden=u>=MAXF;lapEnd.hidden=lapBuy.hidden=u<MAXF};
-const lapBuy=document.getElementById("lapBuy");lapBuy.addEventListener("click",()=>document.getElementById("lapX").click());
-const lapAud=document.getElementById("lapAud"),lapA=document.getElementById("lapA");
-const lapAlbl=()=>lapA.textContent=lapAud.paused?"▶ Hallgasd, míg lapozol":"❚❚ Szünet";
-lapA.onclick=()=>{if(lapAud.paused){el.pause();pb.textContent="▶ Hallgasd meg az Előszót";lapAud.play().catch(()=>{})}else lapAud.pause()};
-lapAud.onplay=lapAud.onpause=lapAud.onended=lapAlbl;
-// magnifier, ported from the lapozó (loupe2.webp frame, paper layer kept in the lens)
-let lapFl=null,lapSrc=[];
-const LOUPE=(()=>{const $=id=>document.getElementById(id);
- const tab=$("loupeTab"),shade=$("loupeShade"),lens=$("loupe"),glass=$("loupeGlass"),frame=$("loupeFrame");
- let on=false,zoom=2.2,R=260,Rx=260,Ry=254,x=0,y=0,imgs=[],raf=0,downOnTab=null,Gx=0,Gy=0;
- const F={cx:.47419,cy:.35729,rx:.40104,ry:.38161,aspect:1256/900,gx:630/900,gy:816/1256};
- const size=()=>{R=Math.round(Math.max(110,Math.min(300,Math.min(innerWidth,innerHeight)*.285)));const fw=R/F.rx,fh=fw*F.aspect;
-  Rx=R*1.012;Ry=R*(F.ry/F.rx)*1.02;lens.style.width=2*Rx+"px";lens.style.height=2*Ry+"px";
-  frame.style.width=fw+"px";frame.style.height=fh+"px";frame.style.left=Rx-F.cx*fw+"px";frame.style.top=Ry-F.cy*fh+"px";Gx=(F.gx-F.cx)*fw;Gy=(F.gy-F.cy)*fh};
- const pageRects=()=>{if(!pf||!lapFl)return[];const block=lapFl.querySelector(".stf__block")||lapFl,b=block.getBoundingClientRect(),r=pf.getBoundsRect();
-  const i=pf.getCurrentPageIndex(),land=pf.getOrientation()=="landscape",first=b.left+r.left+(land?0:r.pageWidth),out=[];
-  for(let k=0;k<(land?2:1);k++)if(lapSrc[i+k])out.push({src:lapSrc[i+k],left:first+k*r.pageWidth,top:b.top+r.top,w:r.pageWidth,h:r.height});return out};
- const draw=()=>{raf=0;if(!on)return;const mx=x-Gx,my=y-Gy;lens.style.transform=`translate(${mx-Rx}px,${my-Ry}px)`;
-  const rects=pageRects();let sx=mx,sy=my;
-  if(rects.length){const last=rects[rects.length-1],L=rects[0].left,T=rects[0].top,E=last.left+last.w,B=T+last.h,ex=Rx/zoom*.8,ey=Ry/zoom*.8;
-   const kx=Math.max(0,Math.min(1,(x-(innerWidth-2*Gx))/(2*Gx))),ky=Math.max(0,Math.min(1,(y-(innerHeight-1.5*Gy))/(1.5*Gy)));
-   sx=mx+kx*Math.max(0,(E-ex)-(innerWidth-Gx));sy=my+ky*Math.max(0,(B-ey)-(innerHeight-Gy));
-   sx=Math.max(Math.min(L+ex,E-ex),Math.min(sx,Math.max(L+ex,E-ex)));sy=Math.max(Math.min(T+ey,B-ey),Math.min(sy,Math.max(T+ey,B-ey)))}
-  while(imgs.length<rects.length){const im=document.createElement("img");im.alt="";im.onload=schedule;glass.appendChild(im);const pp=document.createElement("div");pp.className="loupe-paper";glass.appendChild(pp);im._papir=pp;imgs.push(im)}
-  imgs.forEach((im,k)=>{const p=rects[k],pap=im._papir;if(!p){im.style.display=pap.style.display="none";return}
-   if(im.getAttribute("src")!==p.src)im.setAttribute("src",p.src);if(!im.naturalWidth){im.style.display=pap.style.display="none";return}
-   pap.style.display="block";pap.style.width=p.w*zoom+"px";pap.style.height=p.h*zoom+"px";pap.style.left=Rx-(sx-p.left)*zoom+"px";pap.style.top=Ry-(sy-p.top)*zoom+"px";
-   pap.style.transform=rects.length>1&&k==0?"scaleX(-1)":"none";
-   const s=Math.min(p.w/im.naturalWidth,p.h/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s,l=p.left+(p.w-w)/2,t=p.top+(p.h-h)/2;
-   im.style.display="block";im.style.width=w*zoom+"px";im.style.height=h*zoom+"px";im.style.left=Rx-(sx-l)*zoom+"px";im.style.top=Ry-(sy-t)*zoom+"px"})};
- function schedule(){if(on&&!raf)raf=requestAnimationFrame(draw)}
- const move=e=>{x=e.clientX;y=e.clientY;schedule()};
- const open=(px,py)=>{if(!pf)return;on=true;size();x=px;y=py;shade.hidden=lens.hidden=false;tab.setAttribute("aria-pressed","true");tab.setAttribute("aria-label","Nagyító eltétele");draw()};
- const close=()=>{on=false;downOnTab=null;shade.hidden=lens.hidden=true;glass.innerHTML="";imgs=[];tab.setAttribute("aria-pressed","false");tab.setAttribute("aria-label","Nagyító elővétele")};
- const toggle=()=>{if(on)close();else{size();open(innerWidth/2+Gx,innerHeight/2+Gy)}};
- tab.addEventListener("pointerdown",e=>{if(on){close();return}downOnTab={x:e.clientX,y:e.clientY};try{tab.setPointerCapture(e.pointerId)}catch(err){}open(Math.min(e.clientX,innerWidth)-40,e.clientY+40)});
- tab.addEventListener("pointermove",e=>{if(on&&downOnTab&&Math.abs(e.clientX-downOnTab.x)+Math.abs(e.clientY-downOnTab.y)>6)move(e)});
- tab.addEventListener("pointerup",()=>downOnTab=null);
- tab.addEventListener("click",e=>{if(e.detail===0)toggle()});
- shade.addEventListener("pointermove",move);
- shade.addEventListener("pointerdown",e=>{if(e.pointerType=="mouse")e.preventDefault();else move(e)});
- shade.addEventListener("click",e=>{if(e.pointerType!="touch"&&e.pointerType!="pen")close()});
- shade.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.max(1.4,Math.min(4,zoom*(e.deltaY<0?1.12:1/1.12)));schedule()},{passive:false});
- addEventListener("resize",()=>{if(on){size();setTimeout(schedule,200)}});
- return{on:()=>on,close,toggle,refresh:schedule}})();
-const lapClose=()=>{LOUPE.close();lapAud.pause();if(pf){try{pf.destroy()}catch(e){}pf=null}lapStage.innerHTML="";lap.hidden=true;document.body.style.overflow="";lapFrom&&lapFrom.focus()};
-const lapOpen=(n,btn)=>{if(!window.St)return say("A lapozó most nem töltődött be. Próbáld újra kicsit később.");lapFrom=btn;lap.hidden=false;document.body.style.overflow="hidden";
- document.getElementById("lapT").textContent=V[n-1][1];lapBuy.dataset.order=n-1;lapAud.src=`lapozo/hang/k${n}.mp3`;lapAlbl();
- const W=lapStage.clientWidth,H=lapStage.clientHeight,two=W>=620,bw=Math.min(W,H*RATIO*(two?2:1));
- const hold=document.createElement("div");hold.className="lapHold";hold.style.width=bw+"px";const fl=document.createElement("div");hold.appendChild(fl);lapStage.appendChild(hold);lapFl=fl;lapSrc=[];
- for(let p=1;p<=8;p++){const d=document.createElement("div");d.className="page";d.innerHTML=`<img src="lapozo/books/${n}/p-0${p}.jpg" alt="${p}. oldal">`;fl.appendChild(d);lapSrc.push(`lapozo/books/${n}/p-0${p}.jpg`)}
- pf=new St.PageFlip(fl,{width:545,height:771,size:"stretch",minWidth:two?150:Math.ceil(bw*.6),maxWidth:760,minHeight:two?212:Math.ceil(bw*.6/RATIO),maxHeight:1075,showCover:false,usePortrait:!two,mobileScrollSupport:false,maxShadowOpacity:.34,flippingTime:820});
- pf.loadFromHTML(fl.querySelectorAll(".page"));
- pf.on("flip",e=>{const lim=pf.getOrientation()=="portrait"?MAXF:MAXF*2;if(e.data>lim){pf.turnToPage(lim)}lapUpd();LOUPE.refresh()});
- pf.on("changeState",e=>{if(e.data=="flipping"&&Date.now()-lastSnd>260){lastSnd=Date.now();try{new Audio(`lapozo/flip-${1+Math.floor(Math.random()*4)}.mp3`).play().catch(()=>{})}catch(x){}}});
- lapUpd();document.getElementById("lapX").focus()};
-document.addEventListener("click",e=>{const b=e.target.closest("[data-lap]");if(b)lapOpen(+b.dataset.lap,b)});
-document.getElementById("lapX").onclick=lapClose;
-lapP.onclick=()=>pf&&pf.flipPrev();
-lapF.onclick=()=>{if(pf&&!lapF.disabled)pf.flipNext()};
-document.addEventListener("keydown",e=>{if(lap.hidden)return;if(e.key=="Escape"){LOUPE.on()?LOUPE.close():lapClose();return}if((e.key=="n"||e.key=="N")&&!e.ctrlKey&&!e.metaKey){LOUPE.toggle();return}if(e.key=="ArrowRight")lapF.click();if(e.key=="ArrowLeft")lapP.click()});
+// belelapozás: a fizetős lapozóval azonos olvasó (lapozo/minta.html) a 8 mintaoldallal, max 3 lapozás
+{const lap=document.getElementById("lap"),ord=document.getElementById("lapOrder");let from=null;
+const close=()=>{if(lap.hidden)return;lap.hidden=true;lap.replaceChildren(ord);document.body.style.overflow="";from&&from.focus()};
+const open=(n,btn)=>{from=btn;ALL_AUD.forEach(a=>a.pause());const f=document.createElement("iframe");f.src=`lapozo/minta.html?v=${n}`;f.title="Belelapozás: "+V[n-1][1];f.allow="autoplay";
+ lap.replaceChildren(ord,f);lap.hidden=false;document.body.style.overflow="hidden";f.onload=()=>f.contentWindow.focus()};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-lap]");if(b)open(+b.dataset.lap,b)});
+addEventListener("message",e=>{const f=lap.querySelector("iframe");if(!f||e.source!==f.contentWindow||!e.data||!e.data.ohma)return;
+ close();if(e.data.ohma=="buy"){ord.dataset.order=e.data.vol-1;ord.click()}});
+document.addEventListener("keydown",e=>{if(e.key=="Escape")close()})}
 
 const C=[["maana","Maana","Tizennégy éves dinnyemanólány. A keze kék, ezért zsebben tartja. A mellkasában néha morajlik valami."],
 ["maa","Maa","A mesélő egér. Két betű, meg egy apró szusszanás. Mesélés közben kekszet ropogtat. Ropp. Bocsánat."],

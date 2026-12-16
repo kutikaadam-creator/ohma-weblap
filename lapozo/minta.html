@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Belelapozás – Ohma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Varázserdő éjszaka: mohazöld mélység, pergamen lap, borostyán fény */
+  --ink:#f0e6d2;          /* alapszöveg a sötét háttéren */
+  --ink-soft:#a9b3a0;     /* másodlagos szöveg */
+  --bark:#10170f;         /* legmélyebb háttér */
+  --moss:#1a2418;         /* kártya / panel */
+  --moss-line:#2d3a28;    /* vonalak, keretek */
+  --amber:#e0a33e;        /* egyetlen kiemelő szín */
+  --parchment:#ffffff;    /* könyvlap */
+  --font-display:"Fraunces","Iowan Old Style",Georgia,serif;
+  --font-body:"Literata",Georgia,"Times New Roman",serif;
+  color-scheme:dark;
+  /* Elrendezés: teljes magasságú sötét szín, középre zárt könyvtárrács,
+     olvasó nézetben a könyv kapja a teret, a vezérlők alatta egy sorban. */
+}
+*{box-sizing:border-box}
+html,body{height:100%;overflow-x:hidden}
+body.reading{overflow:hidden}
+body.reading #reader{overflow:hidden}
+body{
+  margin:0;background:var(--bark);color:var(--ink);
+  font-family:var(--font-body);font-size:16px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(1200px 600px at 50% -10%, rgba(224,163,62,.10), transparent 60%),
+    radial-gradient(800px 500px at 10% 110%, rgba(45,58,40,.55), transparent 65%);
+  background-attachment:fixed;
+}
+h1,h2,h3{font-family:var(--font-display);font-weight:600;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.view[hidden]{display:none}
+
+/* ---------- Könyvtár ---------- */
+/* vékony fejléc: cím és köszöntő egy sorban, keskeny képernyőn egymás alatt */
+header.masthead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:2px 18px;padding:14px 0 2px;text-align:center}
+header.masthead h1{font-size:clamp(1.35rem,2.8vw,1.9rem);line-height:1.25}
+header.masthead .udv{margin:0;color:var(--ink-soft);font-size:clamp(.9rem,1.5vw,1.05rem)}
+/* 3 oszlop, 3-3-1: a hetedik kötet balra, a rács alatt */
+.shelf{
+  display:grid;gap:14px;padding:12px 0 10px;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  max-width:1080px;margin:0 auto;
+}
+.book-card{
+  display:flex;flex-direction:column;text-align:left;gap:0;
+  background:var(--moss);border:1px solid var(--moss-line);border-radius:4px;
+  padding:0;overflow:hidden;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+.book-card:hover,.book-card:focus-visible{transform:translateY(-4px);border-color:var(--amber);box-shadow:0 14px 34px rgba(0,0,0,.45)}
+/* 3D könyvkép: átlátszó háttér, saját árnyékkal */
+.book-card .cover{position:relative;aspect-ratio:900/1098;background:transparent;overflow:visible;padding:12px 6px 0}
+.book-card .cover img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .3s ease}
+.book-card:hover .cover img,.book-card:focus-visible .cover img{transform:translateY(-3px) scale(1.02)}
+.book-card .meta{padding:6px 18px 16px;display:flex;flex-direction:column;gap:5px}
+.book-card .vol{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--amber)}
+.book-card .name{font-family:var(--font-display);font-size:1.25rem;line-height:1.25;overflow-wrap:break-word;hyphens:auto}
+.book-card .pages{font-size:.84rem;color:var(--ink-soft)}
+
+/* feltöltő kártya */
+.upload-row{max-width:1080px;margin:14px auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.upload-card{
+  display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;
+  width:100%;padding:14px 18px;text-align:center;
+  background:transparent;border:1px dashed var(--moss-line);border-radius:4px;color:var(--ink-soft);
+  transition:border-color .2s ease,color .2s ease,background .2s ease;
+}
+.upload-card:hover,.upload-card:focus-visible,.upload-card.drag{border-color:var(--amber);color:var(--ink);background:rgba(224,163,62,.06)}
+.upload-card .plus{font-family:var(--font-display);font-size:1.5rem;line-height:1;color:var(--amber)}
+.upload-card strong{font-family:var(--font-display);font-weight:600;font-size:1.02rem;color:var(--ink)}
+.upload-card span{font-size:.84rem}
+footer.note{padding:30px 0 46px;color:var(--ink-soft);font-size:.86rem;border-top:1px solid var(--moss-line);margin-top:34px}
+
+/* ---------- Olvasó ---------- */
+#reader{display:flex;flex-direction:column;height:100%}
+#reader[hidden]{display:none}   /* a könyvtárban az olvasó (és a nagyító füle) ne látsszon */
+.reader-bar{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:3px 12px;border-bottom:1px solid var(--moss-line);background:rgba(16,23,15,.9);
+}
+.reader-bar .title{font-family:var(--font-display);font-size:.92rem;line-height:1.3;min-width:0;flex:1 1 180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reader-bar .title em{font-style:normal;color:var(--amber);font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;margin-right:10px}
+.reader-bar .btn{padding:1px 9px;font-size:.76rem;line-height:1.5}
+.btn{
+  background:transparent;border:1px solid var(--moss-line);border-radius:3px;
+  padding:7px 13px;font-size:.88rem;color:var(--ink);transition:border-color .18s ease,background .18s ease;
+  white-space:nowrap;
+}
+.btn:hover{border-color:var(--amber);background:rgba(224,163,62,.08)}
+.btn.primary{border-color:var(--amber);color:var(--amber)}
+.btn[aria-pressed="false"]{color:var(--ink-soft)}
+
+.stage{flex:1 1 auto;display:flex;align-items:center;justify-content:center;padding:4px 12px 0;min-height:0;min-width:0;overflow:hidden}
+.holder{margin:0 auto;max-width:100%;flex:0 0 auto;position:relative}
+@keyframes hallgVillan{0%,100%{background:transparent;color:var(--amber);box-shadow:0 0 0 0 rgba(224,163,62,0);transform:scale(1)}45%{background:var(--amber);color:#10170f;box-shadow:0 0 0 7px rgba(224,163,62,.35),0 0 26px 6px rgba(224,163,62,.75);transform:scale(1.12)}}
+.audio-play.villan{animation:hallgVillan .8s ease-in-out .5s 3;position:relative;z-index:5}
+.bed{transition:opacity .5s ease}
+.bed.closed,.gutter.closed{opacity:0}
+.stage.zoomed{overflow:auto;align-items:safe center;justify-content:safe center;padding:12px}
+.stage.zoomed .holder{max-width:none}
+.stage.pan-ready,.stage.pan-ready *{cursor:grab !important}
+.stage.panning,.stage.panning *{cursor:grabbing !important}
+.stage.pan-ready{user-select:none}
+.zoombox{display:inline-flex;align-items:center;gap:4px}
+.zoombox .btn{min-width:30px;padding:1px 8px}
+.zoombox .zlbl{min-width:3.6ch;text-align:center;font-size:.76rem;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+/* könyvgerinc a dupla oldal közepén: fűzött papírcsík halványuló szélekkel + puha árnyék, a lapok fölött */
+.gutter{position:absolute;z-index:26;pointer-events:none;mix-blend-mode:multiply;transition:opacity .3s ease}
+.gutter img{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.gutter::after{
+  content:"";position:absolute;top:0;bottom:0;left:-30%;right:-30%;
+  background:linear-gradient(90deg,transparent,rgba(70,48,22,.07) 28%,rgba(60,40,18,.24) 50%,rgba(70,48,22,.07) 72%,transparent);
+}
+.gutter[hidden]{display:none}
+.gutter.flipping{opacity:0}
+#flipbook{width:100%;position:relative;z-index:1}
+/* könyvszél a lapok alatt: bőrkötés és lapélek csak oldalt lógnak ki, balra és (tükrözve) jobbra; fent-lent nincs keret */
+.bed{position:absolute;z-index:0;pointer-events:none;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
+.bed[hidden]{display:none}
+.bed img{position:absolute;top:0;height:100%;display:block;max-width:none}
+.bed img.jobb{transform:scaleX(-1)}
+.page{background:var(--parchment);overflow:hidden;border-radius:0}
+/* csak az álló (--simple) lapok külső sarkai kerekítettek; a gerinc felőli oldal és
+   lapozás közben minden mozgó vagy feltáruló lap sarka egyenes, így középen sosem lesz kicsípett sarok */
+.page.--simple.--left{border-radius:12pt 0 0 12pt}
+.page.--simple.--right{border-radius:0 12pt 12pt 0}
+.page:not(.--simple).--left{border-radius:12pt 0 0 12pt}
+.page:not(.--simple).--right{border-radius:0 12pt 12pt 0}
+/* régi papír: sárgás, foltos papírtextúra a szöveg és a képek fölött (szorzó keveréssel) */
+.page::after,.loupe-paper{
+  content:"";position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;border-radius:inherit;
+  background:url(papir.webp) center/100% 100% no-repeat;mix-blend-mode:multiply;opacity:.58;
+}
+.page::after{z-index:2;border-radius:0}   /* a sarkot a lap vágja le: a tükrözött papírréteg saját lekerekítése a gerinchez kerülne */
+/* a nagyítóban a lap sarka csak alig kerekített (a lencse kör alakját a papírréteg nem örökölheti) */
+.loupe-paper{border-radius:0}
+.loupe-glass img{border-radius:2px}
+.page.--left::after{transform:scaleX(-1)}   /* a bal lapon tükrözve, hogy a perem a külső szélre essen */
+.page img{width:100%;height:100%;object-fit:contain;display:block;background:var(--parchment)}
+/* a kötetek lapképe 1 px-lel túllóg a lapon, és betöltés után nincs mögötte fehér háttér:
+   így a teljes oldalas képek szélén nem látszik fehér csík */
+#flipbook:not(.sajat) .page img{width:calc(100% + 2px);height:calc(100% + 2px);max-width:none;margin:-1px;object-fit:cover}
+#flipbook:not(.sajat) .page.kesz,#flipbook:not(.sajat) .page.kesz img{background:transparent}
+.page.--left{box-shadow:inset -14px 0 22px -16px rgba(0,0,0,.6)}
+.page.--right{box-shadow:inset 14px 0 22px -16px rgba(0,0,0,.6)}
+
+.controls{display:flex;align-items:center;justify-content:center;gap:16px;padding:12px 20px 22px;flex-wrap:wrap}
+/* hangoskönyv-sáv a lapozó vezérlői alatt */
+.audio-bar{display:flex;align-items:center;justify-content:center;gap:10px 14px;flex-wrap:wrap;padding:0 20px 20px;margin-top:-8px}
+.audio-bar[hidden]{display:none}
+.audio-play{display:inline-flex;align-items:center;gap:8px;min-width:9.5em;justify-content:center}
+.audio-play .ic{display:inline-block;width:0;height:0;border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent currentColor}
+.audio-play.on .ic{width:10px;height:12px;border:0;border-left:3px solid currentColor;border-right:3px solid currentColor}
+.audio-time{font-variant-numeric:tabular-nums;color:var(--ink-soft);font-size:.86rem;min-width:11ch;text-align:center}
+/* a két vezérlősor a dupla oldal szélességét veszi fel (--book-w: fitBook), a csúszkák kitöltik a maradék helyet */
+#reader .controls,#reader .audio-bar{
+  width:max(var(--book-w,100%),min(100%,520px));max-width:calc(100% - 28px);
+  margin-left:auto;margin-right:auto;padding-left:0;padding-right:0;
+}
+#reader .controls input[type=range]{flex:1 1 200px;width:auto;min-width:0}
+/* nagy fogási felület: 22px magas sáv, benne 6px-es csík és húzható lejátszófej */
+/* alacsony vezérlősávok: minél nagyobb hely marad a lapoknak */
+#reader .controls{padding-top:5px;padding-bottom:3px;row-gap:4px}
+#reader .audio-bar{padding-bottom:5px;margin-top:0;row-gap:4px}
+#reader .controls .btn,#reader .audio-bar .btn{padding-top:2px;padding-bottom:2px}
+
+/* ---------- nagyító ---------- */
+.loupe-tab{
+  position:fixed;right:0;top:50%;z-index:32;width:92px;height:112px;margin-top:-56px;padding:0;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--moss);border:1px solid var(--amber);border-right:0;border-radius:56px 0 0 56px;
+  color:var(--amber);cursor:grab;touch-action:none;box-shadow:0 6px 22px rgba(0,0,0,.5);
+  transform:translateX(14px);transition:transform .22s ease;
+}
+.loupe-tab:hover,.loupe-tab:focus-visible,.loupe-tab[aria-pressed="true"]{transform:none}
+.loupe-tab[aria-pressed="false"]{color:var(--amber)}
+.loupe-tab img{height:100px;width:auto;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
+.loupe-shade{
+  position:fixed;inset:0;z-index:30;cursor:grabbing;touch-action:none;
+  background:rgba(5,9,5,.55);-webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px);
+}
+.loupe{position:fixed;left:0;top:0;z-index:31;pointer-events:none}
+/* a lencse tartalma a keretkép üvege mögött látszik (loupe2.webp: átlátszó közepű, aranykeretes nagyító) */
+.loupe-glass{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#10170f}
+.loupe-glass img{position:absolute;max-width:none;display:block}
+.loupe-frame{position:absolute;max-width:none;display:block;filter:drop-shadow(0 22px 26px rgba(0,0,0,.6))}
+.loupe-shade[hidden],.loupe[hidden]{display:none}
+
+.audio-prog{
+  flex:1 1 200px;min-width:0;height:20px;position:relative;cursor:pointer;touch-action:none;
+  background:linear-gradient(var(--moss-line),var(--moss-line)) center/100% 6px no-repeat;
+}
+.audio-prog i{display:block;position:absolute;left:0;top:7px;height:6px;width:0;background:var(--amber)}
+.audio-prog i::after{content:"";position:absolute;right:-8px;top:-5px;width:16px;height:16px;border-radius:50%;background:var(--amber)}
+.btn.small{padding:5px 10px;font-size:.8rem;color:var(--ink-soft)}
+.counter{font-variant-numeric:tabular-nums;color:var(--ink-soft);font-size:.9rem;min-width:9ch;text-align:center}
+input[type=range]{width:min(360px,46vw);accent-color:var(--amber);background:transparent}
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%);
+  background:var(--moss);border:1px solid var(--amber);border-radius:3px;
+  padding:10px 16px;font-size:.88rem;opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:40;
+}
+.toast.show{opacity:1}
+
+/* betöltés */
+.loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(16,23,15,.94);z-index:50}
+.loading[hidden]{display:none}
+.loading p{margin:0;color:var(--ink-soft)}
+.bar{width:min(320px,70vw);height:3px;background:var(--moss-line);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--amber);transition:width .2s ease}
+
+/* belelapozás: ízelítő-felirat és a minta vége */
+.reader-bar{position:relative}
+.teaser{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;color:var(--amber);font-family:var(--font-display);font-style:italic;font-size:clamp(.95rem,1.4vw,1.15rem);white-space:nowrap;pointer-events:none}
+@media (max-width:1100px){.teaser{position:static;transform:none;order:9;flex-basis:100%;text-align:center;white-space:normal;padding:2px 0 4px}}
+.buy{background:#39ff14;border:0;color:#062b00;font-weight:600;border-radius:999px;padding:8px 20px;box-shadow:0 0 14px #39ff14aa,0 0 32px #39ff1455}
+.buy:hover{background:#5bff3d}
+.buy[hidden],.mintaEnd[hidden]{display:none}
+.mintaEnd{flex-basis:100%;margin:0;text-align:center;color:var(--amber);font-style:italic}
+
+/* page-flip alapstílusok */
+.stf__parent{position:relative;display:block;box-sizing:border-box;transform:translateZ(0);touch-action:pan-y;max-width:100%}
+.stf__wrapper{position:relative;width:100%;box-sizing:border-box}
+.stf__parent canvas{position:absolute;width:100%;height:100%;left:0;top:0}
+.stf__block{position:absolute;width:100%;height:100%;box-sizing:border-box;perspective:2000px}
+.stf__item{display:none;position:absolute;transform-style:preserve-3d}
+.stf__outerShadow,.stf__innerShadow,.stf__hardShadow,.stf__hardInnerShadow{position:absolute;left:0;top:0}
+
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms !important}}
+@media (max-width:520px){
+  header.masthead{padding:10px 0 0}
+  .shelf{gap:8px;padding-top:10px}
+  .upload-row{gap:8px;margin-top:8px}
+  .upload-card{padding:10px 6px;flex-direction:column;gap:4px}
+  .upload-card span{font-size:.7rem}
+  .book-card .cover{padding:8px 4px 0}
+  .book-card .meta{padding:4px 8px 10px;gap:2px}
+  .book-card .vol{font-size:.6rem;letter-spacing:.1em}
+  .book-card .name{font-size:.88rem}
+  .book-card .pages{font-size:.72rem}
+  .reader-bar{padding:10px 16px;gap:10px}
+  .stage{padding:4px 8px 0}
+}
+/* telefonon (álló és fekvő) a nagyító füle feleakkora, hogy ne takarja a lapot */
+@media (max-width:520px),(max-height:520px){
+  .loupe-tab{width:46px;height:58px;margin-top:-29px;border-radius:29px 0 0 29px;transform:translateX(8px);box-shadow:0 3px 10px rgba(0,0,0,.45)}
+  .loupe-tab img{height:50px}
+}
+</style>
+</head>
+<body>
+
+<!-- ======== OLVASÓ ======== -->
+<section class="view" id="reader" hidden>
+  <div class="reader-bar">
+    <button class="btn" id="backBtn">&larr; Bezár</button>
+    <div class="title"><em id="readerVol">kötet</em><span id="readerTitle">—</span></div>
+    <span class="zoombox" role="group" aria-label="Nagyítás"><button class="btn" id="zoomOut" type="button" aria-label="Kicsinyítés" title="Kicsinyítés (−)">&minus;</button><button class="zlbl btn" id="zoomLbl" type="button" title="Eredeti méret (0)" style="border-color:transparent">100%</button><button class="btn" id="zoomIn" type="button" aria-label="Nagyítás" title="Nagyítás (+)">+</button></span>
+    <button class="btn" id="soundBtn" aria-pressed="true" title="Lapozás hangja">&#9834; Hang</button>
+    <p class="teaser">Ízelítésképp a teljes kötet első néhány oldala!</p>
+  </div>
+
+  <div class="stage" id="stage"></div>
+
+  <div class="controls">
+    <button class="btn" id="prevBtn">&larr; Előző</button>
+    <input type="range" id="slider" min="1" max="1" value="1" aria-label="Oldal" hidden>
+    <span class="counter" id="counter">1 / 1</span>
+    <button class="btn primary" id="nextBtn">Következő &rarr;</button>
+    <button class="btn buy" id="buyBtn" type="button" hidden>Folytasd! Megrendelem a kötet teljes digitális verzióját!</button>
+    <p class="mintaEnd" id="mintaEnd" hidden>Eddig tart a minta, a folytatás már vár!</p>
+  </div>
+
+  <div class="audio-bar" id="audioBar" hidden>
+    <button class="btn primary audio-play" id="abPlay" aria-label="Hangoskönyv lejátszása"><span class="ic"></span><span id="abPlayLbl">Hallgatom</span></button>
+    <div class="audio-prog" id="abProg" title="Ugrás a hangban"><i id="abBar"></i></div>
+    <span class="audio-time" id="abTime">–:–</span>
+    <button class="btn small" id="abFollow" aria-pressed="true" title="A lapok a hanggal együtt fordulnak">Lapoz a hanggal</button>
+  </div>
+  <audio id="abAudio" preload="auto"></audio>
+
+  <div class="loupe-shade" id="loupeShade" title="Görgő: nagyítás · kattintás vagy Esc: eltesz" hidden></div>
+  <div class="loupe" id="loupe" hidden><div class="loupe-glass" id="loupeGlass"></div><img class="loupe-frame" id="loupeFrame" src="loupe2.webp" alt=""></div>
+  <button class="loupe-tab" id="loupeTab" type="button" aria-pressed="false" aria-label="Nagyító elővétele" title="Nagyító (N): húzd a lapok fölé">
+    <img src="loupe2.webp" alt="">
+  </button>
+</section>
+
+<div class="loading" id="loading" hidden>
+  <p id="loadingText">Oldalak előkészítése…</p>
+  <div class="bar"><i id="loadingBar"></i></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="page-flip.matt.js"></script>
+<script>
+(function () {
+  "use strict";
+  var QS = new URLSearchParams(location.search), VOL = parseInt(QS.get("v"), 10) || 1;
+  var MINTA = 8, MAXF = 3;   /* 8 mintaoldal, legfeljebb 3 lapozás */
+  /* kilépés: a weblap ablakában (iframe) üzenünk a szülőnek, önálló oldalként vissza a weblapra */
+  function leave(msg) {
+    if (window.parent !== window) window.parent.postMessage(msg, "*");
+    else location.href = "../" + (msg.ohma === "buy" ? "#kotetek" : "");
+  }
+
+  var BOOKS = [
+    { id: 1, title: "Maana", pages: 45 },
+    { id: 2, title: "A kövimanók völgye", pages: 45 },
+    { id: 3, title: "A vízimanók hatalma", pages: 56 },
+    { id: 4, title: "Vagány gombák", pages: 57 },
+    { id: 5, title: "Az egérkirály", pages: 42 },
+    { id: 6, title: "A kertiboszorkák", pages: 53 },
+    { id: 7, title: "Goloviem", pages: 51 }
+  ];
+  var ROMAN = ["", "I.", "II.", "III.", "IV.", "V.", "VI.", "VII."];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var reader = $("reader");
+  var stage = $("stage"), flipEl = null, holder = null, counter = $("counter"), slider = $("slider");
+  var loading = $("loading"), loadingText = $("loadingText"), loadingBar = $("loadingBar");
+  var soundBtn = $("soundBtn"), toastEl = $("toast");
+  var pageFlip = null, soundOn = true, toastTimer = null;
+
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  function pageSrc(book, i) { return "books/" + book + "/p-" + pad(i) + ".jpg"; }
+  function mixSrc(book) { return "hang/k" + book + ".mp3"; }   /* a zenés mix első három perce */
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2600);
+  }
+
+  /* ---------- lapozás hangja: négy felvétel, mindig más szól ---------- */
+  var SFX = ["flip-1.mp3", "flip-2.mp3", "flip-3.mp3", "flip-4.mp3"];
+  var actx = null, flipBufs = [], bufTried = false, lastSfx = -1;
+  function ensureCtx() {
+    if (!actx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) { try { actx = new AC(); } catch (e) { actx = null; } }
+    }
+    if (actx && actx.state === "suspended") { actx.resume().catch(function () {}); }
+    return actx;
+  }
+  function loadFlipSound() {
+    if (bufTried) return;
+    bufTried = true;
+    var ctx = ensureCtx();
+    if (!ctx) return;
+    SFX.forEach(function (name, i) {
+      fetch(name).then(function (r) {
+        if (!r.ok) throw new Error("nincs hangfájl");
+        return r.arrayBuffer();
+      }).then(function (ab) {
+        return ctx.decodeAudioData(ab);
+      }).then(function (buf) { flipBufs[i] = buf; }).catch(function () {});
+    });
+  }
+  function pickBuf() {
+    var ready = [];
+    for (var i = 0; i < SFX.length; i++) { if (flipBufs[i]) ready.push(i); }
+    if (!ready.length) return null;
+    if (ready.length > 1) {
+      ready = ready.filter(function (i) { return i !== lastSfx; });
+    }
+    var k = ready[Math.floor(Math.random() * ready.length)];
+    lastSfx = k;
+    return flipBufs[k];
+  }
+  function playFlip() {
+    if (!soundOn) return;
+    var ctx = ensureCtx();
+    if (!ctx) return;
+    if (ctx.state !== "running") { ctx.resume().then(function () { if (ctx.state === "running") playFlipNow(ctx); }).catch(function () {}); return; }
+    playFlipNow(ctx);
+  }
+  function playFlipNow(ctx) {
+    var buf = pickBuf();
+    if (buf) {
+      var src = ctx.createBufferSource();
+      var g = ctx.createGain();
+      g.gain.value = 0.9 + Math.random() * 0.2;
+      src.buffer = buf;
+      src.playbackRate.value = 0.94 + Math.random() * 0.14;
+      src.connect(g).connect(ctx.destination);
+      src.start();
+      return;
+    }
+    // tartalék, amíg a felvételek betöltenek
+    var dur = 0.26, sr = ctx.sampleRate, n = Math.floor(sr * dur);
+    var buf = ctx.createBuffer(1, n, sr), d = buf.getChannelData(0);
+    for (var i = 0; i < n; i++) {
+      var t = i / n;
+      d[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 2.4) * (0.35 + 0.65 * Math.sin(Math.PI * t));
+    }
+    var s = ctx.createBufferSource(); s.buffer = buf;
+    var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1900; bp.Q.value = 0.8;
+    var gn = ctx.createGain(); gn.gain.value = 0.5;
+    s.connect(bp).connect(gn).connect(ctx.destination);
+    s.start();
+  }
+  ["pointerdown", "keydown", "touchstart"].forEach(function (ev) {
+    document.addEventListener(ev, function () { if (actx && actx.state === "suspended") actx.resume().catch(function () {}); }, { capture: true, passive: true });
+  });
+  soundBtn.addEventListener("click", function () {
+    soundOn = !soundOn;
+    soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+    soundBtn.innerHTML = soundOn ? "&#9834; Hang" : "&#9834; Néma";
+    if (soundOn) { loadFlipSound(); playFlip(); }
+  });
+
+  /* ---------- lapozó ---------- */
+  /* ---------- nagyító ----------
+     Az oldalsó fülről vehető elő (kattintás vagy húzás). A háttér elsötétül és kicsit elmosódik,
+     a lencse a látható lapok képét mutatja felnagyítva. Görgő: nagyítás. Kattintás / Esc / fül: eltesz. */
+  var currentSources = [];
+  var LOUPE = (function () {
+    var tab = $("loupeTab"), shade = $("loupeShade"), lens = $("loupe"), glass = $("loupeGlass");
+    var on = false, zoom = 2.2, R = 260, Rx = 260, Ry = 254, x = 0, y = 0, imgs = [], raf = 0, downOnTab = null;
+    /* a keretkép (900×1256) üvegének helye: középpont a szélesség/magasság arányában, féltengelyek a szélességében */
+    var F = { cx: 0.47419, cy: 0.35729, rx: 0.40104, ry: 0.38161, aspect: 1256 / 900, gx: 630 / 900, gy: 816 / 1256 };
+    var frame = $("loupeFrame");
+    var Gx = 0, Gy = 0;   /* a fogópont (nyél töve) távolsága a lencse közepétől; x,y = a fogópont, azaz a kurzor */
+
+    function size() {
+      R = Math.round(Math.max(110, Math.min(300, Math.min(window.innerWidth, window.innerHeight) * 0.285)));
+      var fw = R / F.rx, fh = fw * F.aspect;
+      Rx = R * 1.012; Ry = R * (F.ry / F.rx) * 1.02;   /* a tartalom kicsit a keret alá ér */
+      lens.style.width = (2 * Rx) + "px";
+      lens.style.height = (2 * Ry) + "px";
+      frame.style.width = fw + "px";
+      frame.style.height = fh + "px";
+      frame.style.left = (Rx - F.cx * fw) + "px";
+      frame.style.top = (Ry - F.cy * fh) + "px";
+      Gx = (F.gx - F.cx) * fw; Gy = (F.gy - F.cy) * fh;
+    }
+    /* a látható lapok helye a képernyőn */
+    function pageRects() {
+      if (!pageFlip || !flipEl) return [];
+      var block = flipEl.querySelector(".stf__block") || flipEl;
+      var b = block.getBoundingClientRect(), r = pageFlip.getBoundsRect();
+      var i = pageFlip.getCurrentPageIndex(), land = pageFlip.getOrientation() === "landscape";
+      var first = b.left + r.left + (land ? 0 : r.pageWidth);
+      var out = [];
+      for (var k = 0; k < (land ? 2 : 1); k++) {
+        if (currentSources[i + k]) out.push({ src: currentSources[i + k], left: first + k * r.pageWidth, top: b.top + r.top, w: r.pageWidth, h: r.height });
+      }
+      return out;
+    }
+    function draw() {
+      raf = 0;
+      if (!on) return;
+      var mx = x - Gx, my = y - Gy;   /* a lencse közepe: ezt a pontot nagyítja */
+      lens.style.transform = "translate(" + (mx - Rx) + "px," + (my - Ry) + "px)";
+      var rects = pageRects();
+      var sx = mx, sy = my;
+      if (rects.length) {
+        /* a jobb és az alsó szélnél a kurzort nem lehet elég messzire vinni, ezért ott a mutatott pont
+           fokozatosan a könyv széléig csúszik: a nyél töve a kurzoron marad, mégis minden sarok elérhető */
+        var last = rects[rects.length - 1];
+        var L = rects[0].left, T = rects[0].top, E = last.left + last.w, B = T + last.h;
+        var ex = Rx / zoom * 0.8, ey = Ry / zoom * 0.8;
+        var kx = Math.max(0, Math.min(1, (x - (window.innerWidth - 2 * Gx)) / (2 * Gx)));
+        var ky = Math.max(0, Math.min(1, (y - (window.innerHeight - 1.5 * Gy)) / (1.5 * Gy)));
+        sx = mx + kx * Math.max(0, (E - ex) - (window.innerWidth - Gx));
+        sy = my + ky * Math.max(0, (B - ey) - (window.innerHeight - Gy));
+        sx = Math.max(Math.min(L + ex, E - ex), Math.min(sx, Math.max(L + ex, E - ex)));
+        sy = Math.max(Math.min(T + ey, B - ey), Math.min(sy, Math.max(T + ey, B - ey)));
+      }
+      while (imgs.length < rects.length) {
+        var im = document.createElement("img"); im.alt = ""; im.onload = schedule; glass.appendChild(im);
+        var pp = document.createElement("div"); pp.className = "loupe-paper"; glass.appendChild(pp); im._papir = pp; imgs.push(im);
+      }
+      imgs.forEach(function (im, k) {
+        var p = rects[k], pap = im._papir;
+        if (!p) { im.style.display = pap.style.display = "none"; return; }
+        if (im.getAttribute("src") !== p.src) im.setAttribute("src", p.src);
+        if (!im.naturalWidth) { im.style.display = pap.style.display = "none"; return; }
+        /* a papírtextúra a nagyítóban is a lapon marad */
+        pap.style.display = "block";
+        pap.style.width = (p.w * zoom) + "px"; pap.style.height = (p.h * zoom) + "px";
+        pap.style.left = (Rx - (sx - p.left) * zoom) + "px"; pap.style.top = (Ry - (sy - p.top) * zoom) + "px";
+        pap.style.transform = rects.length > 1 && k === 0 ? "scaleX(-1)" : "none";
+        var s = Math.min(p.w / im.naturalWidth, p.h / im.naturalHeight);
+        var w = im.naturalWidth * s, h = im.naturalHeight * s;
+        var l = p.left + (p.w - w) / 2, t = p.top + (p.h - h) / 2;
+        im.style.display = "block";
+        im.style.width = (w * zoom) + "px";
+        im.style.height = (h * zoom) + "px";
+        im.style.left = (Rx - (sx - l) * zoom) + "px";
+        im.style.top = (Ry - (sy - t) * zoom) + "px";
+      });
+    }
+    function schedule() { if (on && !raf) raf = requestAnimationFrame(draw); }
+    function move(e) {
+      x = e.clientX;
+      y = e.clientY;   /* a nyél tövénél fogjuk, így érintésnél sem takarja az ujj a lencsét */
+      schedule();
+    }
+    function open(px, py) {
+      if (!pageFlip) return;
+      on = true; size();
+      x = px; y = py;
+      shade.hidden = false; lens.hidden = false;
+      tab.setAttribute("aria-pressed", "true");
+      tab.setAttribute("aria-label", "Nagyító eltétele");
+      draw();
+    }
+    function close() {
+      on = false; downOnTab = null;
+      shade.hidden = true; lens.hidden = true;
+      glass.innerHTML = ""; imgs = [];
+      tab.setAttribute("aria-pressed", "false");
+      tab.setAttribute("aria-label", "Nagyító elővétele");
+    }
+    function toggle() { if (on) close(); else { size(); open(window.innerWidth / 2 + Gx, window.innerHeight / 2 + Gy); } }
+
+    tab.addEventListener("pointerdown", function (e) {
+      if (on) { close(); return; }
+      downOnTab = { x: e.clientX, y: e.clientY };
+      try { tab.setPointerCapture(e.pointerId); } catch (err) {}
+      open(Math.min(e.clientX, window.innerWidth) - 40, e.clientY + 40);
+    });
+    tab.addEventListener("pointermove", function (e) {
+      if (on && downOnTab && Math.abs(e.clientX - downOnTab.x) + Math.abs(e.clientY - downOnTab.y) > 6) move(e);
+    });
+    tab.addEventListener("pointerup", function () { downOnTab = null; });
+    tab.addEventListener("click", function (e) { if (e.detail === 0) toggle(); });  /* billentyűzetről */
+    shade.addEventListener("pointermove", move);
+    shade.addEventListener("pointerdown", function (e) { if (e.pointerType === "mouse") { e.preventDefault(); } else move(e); });
+    shade.addEventListener("click", function (e) { if (e.pointerType !== "touch" && e.pointerType !== "pen") close(); });
+    shade.addEventListener("wheel", function (e) {
+      e.preventDefault();
+      zoom = Math.max(1.4, Math.min(4, zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12)));
+      schedule();
+    }, { passive: false });
+    window.addEventListener("resize", function () { if (on) { size(); setTimeout(schedule, 200); } });
+
+    return { on: function () { return on; }, close: close, toggle: toggle, refresh: schedule };
+  })();
+
+  function destroyBook() {
+    LOUPE.close();
+    /* a destroy() kiveszi a tárolót a DOM-ból, ezért minden megnyitáskor újat hozunk létre */
+    if (pageFlip) { try { pageFlip.destroy(); } catch (e) {} pageFlip = null; }
+    stage.innerHTML = "";
+    flipEl = null; holder = null;
+  }
+
+  function showBook(sources, label, vol, bookId) {
+    destroyBook();
+    $("readerTitle").textContent = label;
+    $("readerVol").textContent = vol;
+
+    /* az olvasónak láthatónak kell lennie, mielőtt a lapozó méretet számol */
+    reader.hidden = false;
+    document.body.classList.add("reading");
+
+    holder = document.createElement("div");
+    holder.className = "holder";
+    flipEl = document.createElement("div");
+    flipEl.id = "flipbook";
+    if (!bookId) flipEl.className = "sajat";   /* saját PDF: nem vágjuk le a lap szélét */
+    holder.appendChild(flipEl);
+    stage.appendChild(holder);
+
+    currentSources = sources;
+    sources.forEach(function (src, i) {
+      var d = document.createElement("div");
+      d.className = "page";
+      var img = document.createElement("img");
+      img.src = src;
+      img.alt = (i + 1) + ". oldal";
+      img.loading = i < 6 ? "eager" : "lazy";
+      img.addEventListener("load", function () { d.classList.add("kesz"); });
+      d.appendChild(img);
+      flipEl.appendChild(d);
+    });
+
+    fitBook();
+    pageFlip = new St.PageFlip(flipEl, {
+      width: 545, height: 771,
+      size: "stretch",
+      minWidth: 250, maxWidth: 2400,
+      minHeight: 354, maxHeight: 3400,
+      showCover: false,
+      usePortrait: true,
+      mobileScrollSupport: false,
+      maxShadowOpacity: 0.34,
+      flippingTime: 820,
+      drawShadow: true
+    });
+    pageFlip.loadFromHTML(flipEl.querySelectorAll(".page"));
+
+    var total = pageFlip.getPageCount();
+    curIdx = 0;
+    slider.max = total;
+    slider.value = 1;
+    updateCounter(0);
+
+    gutter = document.createElement("div");
+    gutter.className = "gutter";
+    gutter.hidden = true;
+    gutter.innerHTML = '<img src="gerinc.webp" alt="">';
+    holder.appendChild(gutter);
+    bed = document.createElement("div");
+    bed.className = "bed";
+    bed.hidden = true;
+    bed.innerHTML = '<img class="bal" src="borito_szel2.webp" alt=""><img class="jobb" src="borito_szel2.webp" alt="">';
+    holder.appendChild(bed);
+    pageFlip.on("changeOrientation", placeGutter);
+    requestAnimationFrame(placeGutter);
+    setTimeout(placeGutter, 250);
+    setTimeout(placeGutter, 900);
+
+    var lastSound = 0;
+    pageFlip.on("changeState", function (e) {
+      gutter && gutter.classList.toggle("flipping", e.data !== "read");
+      if (e.data === "read") setTimeout(placeGutter, 30);   /* lapozás közben halványabb */
+      if (e.data === "flipping") {
+        var now = Date.now();
+        if (now - lastSound > 260) { lastSound = now; playFlip(); }
+      }
+    });
+    pageFlip.on("flip", function (e) {
+      if (e.data > lim()) { pageFlip.turnToPage(lim()); return; }   /* a mintán túl nem lapoz */
+      slider.value = e.data + 1;
+      updateCounter(e.data);
+      var sameSpot = (e.data === curIdx);
+      curIdx = e.data;
+      if (!(sameSpot && Date.now() < QUIET)) AB.onFlip(e.data);   /* nagyításkor ugyanarra az oldalra "lapoz": a hang megy tovább */
+      LOUPE.refresh();
+    });
+
+    loadFlipSound();
+    AB.open(bookId || null);
+    var ap = $("abPlay");
+    if (ap && bookId) {
+      ap.classList.remove("villan"); void ap.offsetWidth; ap.classList.add("villan");
+      ap.addEventListener("animationend", function () { ap.classList.remove("villan"); }, { once: true });
+    }
+  }
+
+  /* a lapozó csak a szélességből méretez: a szélességet a magasságból számoljuk, hogy a lap ne lógjon ki */
+  function fitBook() {
+    if (!holder) return;
+    var cs = getComputedStyle(stage);
+    var w = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    var h = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    var ratio = 545 / 771;
+    var spread = w >= 2 * 250 + 40 ? 2 : 1; /* kétoldalas, ha elfér */
+    /* kétoldalas nézetben oldalt helyet hagyunk a borítószélnek (~10%) */
+    var kw = spread === 2 ? 1.101 : 1;
+    var fit0 = Math.floor(Math.min(w / kw, h * ratio * spread));
+    var fit = Math.floor(fit0 * ZOOM);
+    holder.style.width = Math.max(fit, 200) + "px";
+    reader.style.setProperty("--book-w", Math.floor(Math.min(Math.max(fit0, 200), spread * 760) * kw) + "px");
+  }
+  var ZOOM = 1, QUIET = 0, curIdx = 0;
+  function setZoom(z) {
+    z = Math.round(Math.max(1, Math.min(3, z)) * 100) / 100;
+    if (z === ZOOM || !holder || !pageFlip) return;
+    var cx = (stage.scrollLeft + stage.clientWidth / 2) / Math.max(1, stage.scrollWidth);
+    var cy = (stage.scrollTop + stage.clientHeight / 2) / Math.max(1, stage.scrollHeight);
+    ZOOM = z;
+    stage.classList.toggle("zoomed", ZOOM > 1);
+    $("zoomLbl").textContent = Math.round(ZOOM * 100) + "%";
+    fitBook();
+    QUIET = Date.now() + 1500;
+    try { pageFlip.update(); } catch (e) {}
+    stage.scrollLeft = cx * stage.scrollWidth - stage.clientWidth / 2;
+    stage.scrollTop = cy * stage.scrollHeight - stage.clientHeight / 2;
+    setTimeout(placeGutter, 80); setTimeout(placeGutter, 300);
+    LOUPE.refresh();
+  }
+  $("zoomIn").addEventListener("click", function () { setZoom(ZOOM * 1.25); });
+  $("zoomOut").addEventListener("click", function () { setZoom(ZOOM / 1.25); });
+  $("zoomLbl").addEventListener("click", function () { setZoom(1); });
+  stage.addEventListener("wheel", function (e) {
+    if (!e.ctrlKey) return;
+    e.preventDefault();
+    setZoom(ZOOM * (e.deltaY < 0 ? 1.12 : 1 / 1.12));
+  }, { passive: false });
+  document.addEventListener("keydown", function (e) {
+    if (reader.hidden || !pageFlip || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/INPUT|TEXTAREA/.test((e.target || {}).tagName || "")) return;
+    if (e.key === "+" || e.key === "=") { e.preventDefault(); setZoom(ZOOM * 1.25); }
+    else if (e.key === "-" || e.key === "_") { e.preventDefault(); setZoom(ZOOM / 1.25); }
+    else if (e.key === "0") { setZoom(1); }
+  });
+  var spaceDown = false, panning = false, panMoved = false, panX = 0, panY = 0, panSL = 0, panST = 0;
+  function endSpace() { spaceDown = false; panning = false; stage.classList.remove("pan-ready", "panning"); }
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== " " || reader.hidden || !pageFlip || ZOOM <= 1 || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/INPUT|TEXTAREA/.test((e.target || {}).tagName || "")) return;
+    e.preventDefault();
+    var ae = document.activeElement; if (ae && ae !== document.body && ae.blur) ae.blur();
+    if (!spaceDown) { spaceDown = true; panMoved = false; stage.classList.add("pan-ready"); }
+  });
+  document.addEventListener("keyup", function (e) {
+    if (e.key !== " " || !spaceDown) return;
+    var moved = panMoved; endSpace();
+    if (!moved) $("abPlay").click();   /* csak koppintás volt: hang ki/be, mint nagyítás nélkül */
+  });
+  window.addEventListener("blur", endSpace);
+  stage.addEventListener("mousedown", function (e) {
+    if (!spaceDown || e.button !== 0) return;
+    e.preventDefault(); e.stopPropagation();   /* a lapozó ne vegye húzásnak */
+    panning = true; panX = e.clientX; panY = e.clientY; panSL = stage.scrollLeft; panST = stage.scrollTop;
+    stage.classList.add("panning");
+  }, true);
+  window.addEventListener("mousemove", function (e) {
+    if (!panning) return;
+    panMoved = true;
+    stage.scrollLeft = panSL - (e.clientX - panX);
+    stage.scrollTop = panST - (e.clientY - panY);
+  });
+  window.addEventListener("mouseup", function () { if (panning) { panning = false; stage.classList.remove("panning"); } });
+  var resizeT = null;
+  window.addEventListener("resize", function () {
+    if (!pageFlip) return;
+    clearTimeout(resizeT);
+    resizeT = setTimeout(function () { fitBook(); QUIET = Date.now() + 1500; try { pageFlip.update(); } catch (e) {} setTimeout(placeGutter, 80); }, 120);
+  });
+
+  var gutter = null, bed = null;
+  /* a borítószél képe (165×2000 px): pontosan a lap magasságára skálázva, oldalt 140 px látszik ki */
+  var BED = { w: 165, h: 2000, y0: 0, y1: 2000, ki: 140 };
+  /* a gerinc és a könyvtest a kétoldalas nézethez tartozik; egyoldalas (keskeny) nézetben nincs */
+  function placeGutter() {
+    if (!gutter || !pageFlip || !holder) return;
+    var block = flipEl.querySelector(".stf__block");
+    if (!block || pageFlip.getOrientation() !== "landscape") { gutter.hidden = true; if (bed) bed.hidden = true; return; }
+    var r = pageFlip.getBoundsRect(), b = block.getBoundingClientRect(), h = holder.getBoundingClientRect();
+    if (!r || !r.height) return;
+    var left = b.left - h.left + r.left, top = b.top - h.top + r.top;
+    var w = r.height * 276 / 1778;
+    gutter.style.width = w + "px";
+    gutter.style.height = r.height + "px";
+    gutter.style.left = (left + r.pageWidth - w / 2) + "px";
+    gutter.style.top = top + "px";
+    gutter.hidden = false;
+    if (!bed) return;
+    var s = r.height / (BED.y1 - BED.y0), out = BED.ki * s, ew = BED.w * s, total = 2 * r.pageWidth + 2 * out;
+    bed.style.left = (left - out) + "px";
+    bed.style.top = (top - BED.y0 * s) + "px";
+    bed.style.width = total + "px";
+    bed.style.height = (BED.h * s) + "px";
+    var kids = bed.children;
+    kids[0].style.left = "0px";
+    kids[1].style.left = (total - ew) + "px";
+    bed.hidden = false;
+    var closedBook = pageFlip.getPageCount() % 2 === 1 && pageFlip.getCurrentPageIndex() === pageFlip.getPageCount() - 1;
+    bed.classList.toggle("closed", closedBook);
+    gutter.classList.toggle("closed", closedBook);
+  }
+
+  /* a környező lapok képeit előre betöltjük, hogy a forduló lap sose legyen üres */
+  function preload(idx) {
+    if (!flipEl) return;
+    var imgs = flipEl.querySelectorAll(".page img");
+    for (var i = Math.max(0, idx - 6); i < Math.min(imgs.length, idx + 10); i++) imgs[i].loading = "eager";
+  }
+
+  function lim() { return pageFlip && pageFlip.getOrientation() === "portrait" ? MAXF : MAXF * 2; }
+  function updateCounter(idx) {
+    preload(idx);
+    var used = pageFlip && pageFlip.getOrientation() === "portrait" ? idx : Math.ceil(idx / 2);
+    counter.textContent = used + " / " + MAXF + " lapozás";
+    var end = used >= MAXF;
+    $("nextBtn").hidden = end;
+    $("buyBtn").hidden = $("mintaEnd").hidden = !end;
+  }
+
+  function openStoredBook(id) {
+    var b = BOOKS.filter(function (x) { return x.id === id; })[0];
+    if (!b) { leave({ ohma: "close" }); return; }
+    var src = [];
+    for (var i = 1; i <= MINTA; i++) src.push(pageSrc(b.id, i));
+    showBook(src, b.title, ROMAN[b.id] + " kötet", b.id);
+  }
+
+  /* ---------- hangoskönyv (zenés mix) ----------
+     A kötet teljes zenés mixe egyben szól, nem vágjuk szét. Minden oldalhoz tudjuk, hány másodpercnél kezdődik
+     a szövege a mixben (a narráció szóidőzítéséből és a mix cue-listájából számolva; null = kép, címoldal stb.).
+     Lapozáskor a lejátszás a látható oldalpár szövegének elejére ugrik; lejátszás közben a lapok követik a hangot. */
+  var PAGE_T = {"1":[null,null,null,7.7,100.22,207.74,315.16,525.76,700.6,724.48,null,854.67,1047.7,1094.14,1234.48,1404.94,1413.44,null,1522.44,1680.2,1867.0,1899.56,2024.16,2221.88,2266.12,null,2358.4,2509.86,2672.35,2827.77,null,2979.06,3135.19,3243.12,3387.35,3495.84,3631.73,null,3667.76,3761.93,3926.32,null,4093.74,null,null],"2":[null,3.7,3.7,10.06,111.97,245.49,402.87,null,540.93,null,676.28,832.07,null,1016.85,1110.75,null,1234.89,1494.58,1644.92,1700.36,null,1837.87,1952.64,null,2090.31,2245.08,2372.94,2499.13,null,2643.89,2840.51,2973.99,3118.36,null,3278.08,3334.2,3456.52,3618.3,null,3796.3,3905.16,null,4040.97,null,null],"3":[null,null,null,3.7,null,157.13,null,294.48,468.78,643.13,null,792.03,957.06,1142.94,1254.61,1368.66,null,1535.09,1709.41,1765.03,1903.35,2083.74,2244.07,null,2378.6,2507.16,2523.2,null,2639.7,2773.24,2958.94,null,3007.4,3163.5,3315.76,null,3510.68,3667.92,3835.11,null,3978.77,4152.33,4278.57,null,4372.05,4525.2,null,4696.9,4870.8,null,5021.68,null,5058.6,5187.76,null,null],"4":[null,null,null,11.26,142.44,286.9,479.02,628.96,636.26,766.92,917.16,null,1074.86,1242.14,1356.04,null,1479.46,null,1622.34,1810.24,2016.92,2257.08,2293.8,2417.16,2589.92,2753.16,2834.04,2950.38,3106.04,null,3286.08,3357.58,3493.82,3509.1,3642.12,3815.98,3969.54,4000.56,4134.14,4268.54,4434.16,4616.52,4804.36,4878.96,5010.14,null,5168.74,5337.36,5474.28,5609.4,5787.08,5923.5,null,6027.54,6155.22,null,null],"5":[null,null,null,9.9,121.87,259.79,424.69,494.01,635.87,832.28,912.6,1043.19,1192.75,1365.37,1527.6,1538.58,1672.44,1823.86,1948.32,2079.18,2238.07,2332.24,2465.64,2607.92,2781.44,2879.4,3013.68,3197.05,3388.62,3417.7,3549.26,3681.11,3863.87,3936.39,4054.91,4197.02,4368.64,null,4528.0,4673.28,null,null],"6":[null,3.7,null,10.22,155.84,169.88,316.0,456.86,571.25,715.45,880.03,null,1019.62,1185.76,1336.9,1369.64,1513.12,1684.31,1856.9,null,2021.13,2158.63,null,2318.01,2482.67,2627.73,2769.54,2852.26,2984.52,3132.36,null,3334.65,3488.14,3598.62,3737.9,3892.78,4040.87,4195.51,4324.57,null,4457.61,4583.0,4715.32,4881.7,5030.48,5176.96,null,5333.53,5498.74,5559.24,5662.88,null,null],"7":[null,null,null,9.5,120.16,250.56,null,410.76,571.93,640.58,774.04,982.5,1122.9,1134.7,1266.44,1397.86,1467.62,1593.24,1733.34,null,1888.82,2019.68,2152.28,2297.88,2327.35,null,2461.77,2701.23,2856.89,3037.07,3067.91,3202.91,null,3359.85,3496.47,3603.68,3724.44,null,3889.45,4037.64,4124.3,4248.91,4418.36,4559.42,4697.06,4824.21,null,4978.43,5113.45,null,null]};
+  var AB = (function () {
+    var audio = $("abAudio"), bar = $("audioBar"), playBtn = $("abPlay"), lbl = $("abPlayLbl");
+    var timeEl = $("abTime"), prog = $("abProg"), fill = $("abBar"), followBtn = $("abFollow");
+    var lastWant = -1;
+    var book = null, url = null, ready = false, follow = true, autoFlip = false, pendingSeek = null, dragging = false;
+
+    function fmt(x) {
+      if (!isFinite(x)) return "–:–";
+      x = Math.max(0, Math.floor(x));
+      var h = Math.floor(x / 3600), m = Math.floor(x % 3600 / 60), s = x % 60;
+      return (h ? h + ":" + (m < 10 ? "0" : "") : "") + m + ":" + (s < 10 ? "0" : "") + s;
+    }
+    /* a látható oldalpár szövegének kezdete a mixben */
+    function visiblePages(idx) {
+      var land = pageFlip && pageFlip.getOrientation() === "landscape";
+      return land ? [idx, idx + 1] : [idx];
+    }
+    function spreadTime(idx) {
+      var T = PAGE_T[book];
+      if (!T) return null;
+      var vis = visiblePages(idx);
+      if (vis[0] === 0) return 0;                       /* borító: a cím-bejelentéstől */
+      for (var i = 0; i < vis.length; i++) if (T[vis[i]] != null) return T[vis[i]];
+      for (var j = vis[vis.length - 1] + 1; j < T.length; j++) if (T[j] != null) return T[j];   /* képoldal: a következő szöveg */
+      return null;   /* a szöveg utáni záró képoldalak: nincs hozzájuk időpont, a hangot nem mozdítjuk */
+    }
+    /* melyik oldalpár szól éppen (lapozáshoz lejátszás közben) */
+    function spreadAt(t) {
+      var T = PAGE_T[book], best = 0;
+      for (var i = 0; i < T.length; i++) if (T[i] != null && T[i] <= t + 0.05) best = i;
+      return best;
+    }
+    function seekTo(t) {
+      if (t == null) return;
+      if (ready) { try { audio.currentTime = t; } catch (e) { pendingSeek = t; } } else pendingSeek = t;
+      paint();
+    }
+    function paint() {
+      var on = !audio.paused && !audio.ended;
+      playBtn.classList.toggle("on", on);
+      playBtn.setAttribute("aria-label", on ? "Hangoskönyv szüneteltetése" : "Hangoskönyv lejátszása");
+      lbl.textContent = on ? "Szünet" : "Hallgatom";
+      var d = audio.duration, c = ready ? audio.currentTime : (pendingSeek || 0);
+      timeEl.textContent = url ? fmt(c) + " / " + fmt(d) : "nincs betöltve";
+      fill.style.width = url && isFinite(d) && d > 0 ? (100 * c / d) + "%" : "0";
+    }
+    function setSource(blob, name) {
+      if (url && /^blob:/.test(url)) URL.revokeObjectURL(url);
+      url = typeof blob === "string" ? blob : URL.createObjectURL(blob);
+      ready = false;
+      audio.src = url;
+      audio.load();
+      if (pageFlip) pendingSeek = spreadTime(pageFlip.getCurrentPageIndex());
+      paint();
+    }
+    audio.addEventListener("loadedmetadata", function () {
+      ready = true;
+      if (pendingSeek != null) { try { audio.currentTime = pendingSeek; } catch (e) {} pendingSeek = null; }
+      paint();
+    });
+    ["play", "pause", "ended", "durationchange"].forEach(function (ev) { audio.addEventListener(ev, paint); });
+    audio.addEventListener("timeupdate", function () {
+      paint();
+      if (dragging || !follow || autoFlip || audio.paused || !pageFlip || book == null) return;
+      var want = spreadAt(audio.currentTime);
+      if (want === lastWant || want > lim()) return;   /* csak akkor lapozunk, ha a hang új oldalpárhoz ért, a mintán belül */
+      lastWant = want;
+      var vis = visiblePages(pageFlip.getCurrentPageIndex());
+      if (vis.indexOf(want) === -1 && PAGE_T[book][want] != null) {
+        autoFlip = true;
+        if (want === vis[vis.length - 1] + 1 || want === vis[0] + vis.length) pageFlip.flipNext();
+        else pageFlip.turnToPage(want);
+        /* a turnToPage nem küld minden böngészőben flip eseményt */
+        setTimeout(function () { autoFlip = false; }, 1200);
+      }
+    });
+
+    playBtn.addEventListener("click", function () {
+      if (!url) { if (book == null) return; setSource(mixSrc(book), ""); }
+      if (audio.paused) {
+        audio.play().catch(function () { toast("A lejátszást a böngésző nem engedte — kattints újra."); });
+      } else audio.pause();
+    });
+    followBtn.addEventListener("click", function () {
+      follow = !follow;
+      followBtn.setAttribute("aria-pressed", follow ? "true" : "false");
+    });
+    /* kattintás és húzás: tekerés közben a hang ugrik, a lapok csak elengedéskor fordulnak a helyükre */
+    function scrub(e) {
+      var r = prog.getBoundingClientRect();
+      audio.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * audio.duration;
+      paint();
+    }
+    prog.addEventListener("pointerdown", function (e) {
+      if (!ready || !isFinite(audio.duration) || e.button > 0) return;
+      dragging = true;
+      try { prog.setPointerCapture(e.pointerId); } catch (x) {}
+      scrub(e);
+    });
+    prog.addEventListener("pointermove", function (e) { if (dragging) scrub(e); });
+    function release() {
+      if (!dragging) return;
+      dragging = false;
+      if (pageFlip && follow) { autoFlip = true; pageFlip.turnToPage(spreadAt(audio.currentTime)); setTimeout(function () { autoFlip = false; }, 1200); }
+    }
+    prog.addEventListener("pointerup", release);
+    prog.addEventListener("pointercancel", release);
+
+    return {
+      playing: function () { return !audio.paused && !audio.ended; },
+      open: function (id) {
+        audio.pause();
+        book = PAGE_T[id] ? id : null;
+        lastWant = -1;
+        bar.hidden = book == null;
+        if (url) { if (/^blob:/.test(url)) URL.revokeObjectURL(url); url = null; }
+        audio.removeAttribute("src"); audio.load();
+        ready = false; pendingSeek = null;
+        paint();
+        if (book == null) return;
+        setSource(mixSrc(book), "");
+      },
+      onFlip: function (idx) {
+        if (book == null) return;
+        if (autoFlip) {   /* a hang lapozott: nem ugrunk vissza; az animáció végéig nem lapozunk újra */
+          setTimeout(function () { autoFlip = false; }, 300);
+          return;
+        }
+        var tt = spreadTime(idx);
+        if (tt == null) { lastWant = PAGE_T[book] ? spreadAt(audio.currentTime) : -1; }   /* kézzel a záró oldalakra lapoztál: marad */
+        else { lastWant = -1; seekTo(tt); }
+      }
+    };
+  })();
+
+  /* ---------- vezérlők ---------- */
+  $("prevBtn").addEventListener("click", function () { if (pageFlip) pageFlip.flipPrev(); });
+  $("nextBtn").addEventListener("click", function () { if (pageFlip) pageFlip.flipNext(); });
+  slider.addEventListener("input", function () {
+    if (pageFlip) pageFlip.turnToPage(parseInt(slider.value, 10) - 1);
+  });
+  $("backBtn").addEventListener("click", function () { leave({ ohma: "close" }); });
+  $("buyBtn").addEventListener("click", function () { leave({ ohma: "buy", vol: VOL }); });
+  document.addEventListener("keydown", function (e) {
+    if (reader.hidden || !pageFlip) return;
+    if (LOUPE.on() && e.key === "Escape") { LOUPE.close(); return; }
+    if ((e.key === "n" || e.key === "N") && !e.ctrlKey && !e.metaKey && !e.altKey) { LOUPE.toggle(); return; }
+    if (e.key === "ArrowLeft") { pageFlip.flipPrev(); }
+    else if (e.key === "ArrowRight") { pageFlip.flipNext(); }
+    else if (e.key === "Escape") { leave({ ohma: "close" }); }
+    else if (e.key === " " && ZOOM <= 1 && !/INPUT|BUTTON/.test((e.target || {}).tagName || "")) { e.preventDefault(); $("abPlay").click(); }
+  });
+
+  openStoredBook(VOL);
+})();
+</script>
+</body>
+</html>
