@@ -636,6 +636,17 @@ input[type=range]{width:min(360px,46vw);accent-color:var(--amber);background:tra
         if (now - lastSound > 260) { lastSound = now; playFlip(); }
       }
     });
+    /* húzásos lapozás: a könyvtár elengedéskor nem lép "flipping" állapotba, ezért itt szólal meg a hang,
+       ha a lap át fog fordulni (a hajtás már a gerincen túl van); a visszacsúszó lap néma marad */
+    function releaseSound() {
+      if (!pageFlip || pageFlip.getState() !== "user_fold") return;
+      var c = pageFlip.getFlipController && pageFlip.getFlipController().getCalculation();
+      if (!c || c.getPosition().x > 0) return;
+      var now = Date.now();
+      if (now - lastSound > 260) { lastSound = now; playFlip(); }
+    }
+    window.addEventListener("mouseup", releaseSound, true);
+    window.addEventListener("touchend", releaseSound, true);
     pageFlip.on("flip", function (e) {
       if (e.data > lim()) { pageFlip.turnToPage(lim()); return; }   /* a mintán túl nem lapoz */
       slider.value = e.data + 1;
