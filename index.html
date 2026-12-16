@@ -154,7 +154,9 @@ footer p{font:italic 500 clamp(24px,3vw,34px)/1.3 "Cormorant Garamond",serif;mar
 footer small{color:#2a1a14;font-size:16px}
 .peek{margin-top:22px}
 .lap{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:#07100b;padding:max(10px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
-.lapBar{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:4px 4px 10px}
+.lapBar{position:relative;display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:4px 4px 10px}
+.lapTeaser{position:absolute;left:50%;top:50%;transform:translate(-50%,-60%);margin:0;color:var(--gold);font-style:italic;font-size:clamp(17px,1.6vw,21px);white-space:nowrap;pointer-events:none}
+@media(max-width:1150px){.lapTeaser{position:static;transform:none;order:9;flex-basis:100%;text-align:center;white-space:normal}}
 .lapBar h3{font-size:clamp(24px,3vw,32px);margin-right:auto}
 .lapN{color:var(--soft);font-size:16px}
 .lapStage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -278,7 +280,7 @@ footer small{color:#2a1a14;font-size:16px}
 <div class="bag" aria-live="polite"><svg viewBox="0 0 20 20"><path d="M10 2C15 6 17 12 10 18 3 12 5 6 10 2Z" fill="#c8203a"/></svg><span id="bagN">0</span>/7 szirom</div>
 <div class="toast" id="toast" hidden></div><div class="sunDlg" id="sunDlg" hidden role="dialog" aria-modal="true" aria-labelledby="sunT"><form class="sunBox" id="sunForm"><h3 id="sunT">☀ Napkapu</h3><input type="password" id="sunPw" autocomplete="off" placeholder="Jelszó" aria-label="Jelszó"><p class="sunMsg" id="sunMsg" aria-live="polite"></p><div class="btns"><button class="btn" type="button" id="sunX">Mégse</button><button class="btn solid" type="submit">Belépés</button></div></form></div>
 <div class="lap" id="lap" hidden role="dialog" aria-modal="true" aria-labelledby="lapT">
-  <div class="lapBar"><h3 id="lapT"></h3><span class="lapN" id="lapN" aria-live="polite"></span><button class="btn solid" id="lapA" type="button">▶ Hallgasd, míg lapozol</button><button class="btn" id="lapX" type="button">Bezár</button></div>
+  <div class="lapBar"><h3 id="lapT"></h3><p class="lapTeaser">Ízelítésképp a teljes kötet első 3 oldala!</p><span class="lapN" id="lapN" aria-live="polite"></span><button class="btn solid" id="lapA" type="button">▶ Hallgasd, míg lapozol</button><button class="btn" id="lapX" type="button">Bezár</button></div>
   <audio id="lapAud" preload="none"></audio>
   <div class="lapStage" id="lapStage"></div>
   <div class="loupe-shade" id="loupeShade" title="Görgő: nagyítás · kattintás vagy Esc: eltesz" hidden></div>
@@ -287,6 +289,7 @@ footer small{color:#2a1a14;font-size:16px}
   <div class="lapNav">
     <button class="btn" id="lapP" type="button">‹ Vissza</button>
     <button class="btn solid" id="lapF" type="button">Lapozz ›</button>
+    <button class="btn neon" id="lapBuy" type="button" hidden>Folytasd! Megrendelem a kötet teljes digitális verzióját!</button>
     <p class="lapEnd" id="lapEnd" hidden>Eddig tart a belelapozás.<br>A folytatás a könyvben vár.</p>
   </div>
 </div>
@@ -384,7 +387,8 @@ document.addEventListener("play",e=>document.querySelectorAll("audio").forEach(a
 const lap=document.getElementById("lap"),lapStage=document.getElementById("lapStage"),lapN=document.getElementById("lapN"),lapEnd=document.getElementById("lapEnd"),lapP=document.getElementById("lapP"),lapF=document.getElementById("lapF");
 const MAXF=3,RATIO=1071/1516;let pf=null,lapFrom=null,lastSnd=0;
 const used=i=>pf&&pf.getOrientation()=="portrait"?i:Math.ceil(i/2);
-const lapUpd=()=>{const i=pf.getCurrentPageIndex(),u=used(i);lapN.textContent=`${u} / ${MAXF} lapozás`;lapP.disabled=i==0;lapF.disabled=lapF.hidden=u>=MAXF;lapEnd.hidden=u<MAXF};
+const lapUpd=()=>{const i=pf.getCurrentPageIndex(),u=used(i);lapN.textContent=`${u} / ${MAXF} lapozás`;lapP.disabled=i==0;lapF.disabled=lapF.hidden=u>=MAXF;lapEnd.hidden=lapBuy.hidden=u<MAXF};
+const lapBuy=document.getElementById("lapBuy");lapBuy.addEventListener("click",()=>document.getElementById("lapX").click());
 const lapAud=document.getElementById("lapAud"),lapA=document.getElementById("lapA");
 const lapAlbl=()=>lapA.textContent=lapAud.paused?"▶ Hallgasd, míg lapozol":"❚❚ Szünet";
 lapA.onclick=()=>{if(lapAud.paused){el.pause();pb.textContent="▶ Hallgasd meg az Előszót";lapAud.play().catch(()=>{})}else lapAud.pause()};
@@ -431,7 +435,7 @@ const LOUPE=(()=>{const $=id=>document.getElementById(id);
  return{on:()=>on,close,toggle,refresh:schedule}})();
 const lapClose=()=>{LOUPE.close();lapAud.pause();if(pf){try{pf.destroy()}catch(e){}pf=null}lapStage.innerHTML="";lap.hidden=true;document.body.style.overflow="";lapFrom&&lapFrom.focus()};
 const lapOpen=(n,btn)=>{if(!window.St)return say("A lapozó most nem töltődött be. Próbáld újra kicsit később.");lapFrom=btn;lap.hidden=false;document.body.style.overflow="hidden";
- document.getElementById("lapT").textContent=V[n-1][1];lapAud.src=`lapozo/hang/k${n}.mp3`;lapAlbl();
+ document.getElementById("lapT").textContent=V[n-1][1];lapBuy.dataset.order=n-1;lapAud.src=`lapozo/hang/k${n}.mp3`;lapAlbl();
  const W=lapStage.clientWidth,H=lapStage.clientHeight,two=W>=620,bw=Math.min(W,H*RATIO*(two?2:1));
  const hold=document.createElement("div");hold.className="lapHold";hold.style.width=bw+"px";const fl=document.createElement("div");hold.appendChild(fl);lapStage.appendChild(hold);lapFl=fl;lapSrc=[];
  for(let p=1;p<=8;p++){const d=document.createElement("div");d.className="page";d.innerHTML=`<img src="lapozo/books/${n}/p-0${p}.jpg" alt="${p}. oldal">`;fl.appendChild(d);lapSrc.push(`lapozo/books/${n}/p-0${p}.jpg`)}
