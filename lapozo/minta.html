@@ -226,8 +226,7 @@ input[type=range]{width:min(360px,46vw);accent-color:var(--amber);background:tra
 @media (max-width:1100px){.teaser{position:static;transform:none;order:9;flex-basis:100%;text-align:center;white-space:normal;padding:2px 0 4px}}
 .buy{background:#39ff14;border:0;color:#062b00;font-weight:600;border-radius:999px;padding:8px 20px;box-shadow:0 0 14px #39ff14aa,0 0 32px #39ff1455}
 .buy:hover{background:#5bff3d}
-.buy[hidden],.mintaEnd[hidden]{display:none}
-.mintaEnd{flex-basis:100%;margin:0;text-align:center;color:var(--amber);font-style:italic}
+.buy[hidden]{display:none}
 
 /* page-flip alapstílusok */
 .stf__parent{position:relative;display:block;box-sizing:border-box;transform:translateZ(0);touch-action:pan-y;max-width:100%}
@@ -279,7 +278,6 @@ input[type=range]{width:min(360px,46vw);accent-color:var(--amber);background:tra
     <span class="counter" id="counter">1 / 1</span>
     <button class="btn primary" id="nextBtn">Következő &rarr;</button>
     <button class="btn buy" id="buyBtn" type="button" hidden>Folytasd! Megrendelem a kötet teljes digitális verzióját!</button>
-    <p class="mintaEnd" id="mintaEnd" hidden>Eddig tart a minta, a folytatás már vár!</p>
   </div>
 
   <div class="audio-bar" id="audioBar" hidden>
@@ -794,7 +792,7 @@ input[type=range]{width:min(360px,46vw);accent-color:var(--amber);background:tra
     counter.textContent = used + " / " + MAXF + " lapozás";
     var end = used >= MAXF;
     $("nextBtn").hidden = end;
-    $("buyBtn").hidden = $("mintaEnd").hidden = !end;
+    $("buyBtn").hidden = !end;
   }
 
   function openStoredBook(id) {
