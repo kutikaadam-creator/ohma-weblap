@@ -145,6 +145,11 @@ audio{width:100%}
 .opt{min-height:48px;border-radius:10px;border:1.5px solid #ffffff40;background:transparent;font-size:17px}
 .opt.ok{background:var(--green);color:#10200c;border-color:var(--green)}
 .opt.no{background:#c8203a55;border-color:var(--red)}
+.game.quiz{display:flex;flex-direction:column}
+.qRun{margin:auto 0 0;padding-top:18px;text-align:center;color:var(--soft);font-size:17px}
+.qRun b{display:inline-block;min-width:1.4em;margin-left:6px;color:var(--gold);font:700 32px/1 "Cormorant Garamond",serif;vertical-align:-4px}
+.qRun.up b{animation:qUp .45s ease-out}.qRun.zero b{color:#ff8a8a}
+@keyframes qUp{40%{transform:scale(1.45);color:var(--green)}}
 .petal{position:absolute;z-index:3;width:30px;height:30px;padding:0;border:0;background:none;opacity:.85;transition:transform .3s,opacity .5s}
 .petal:hover{transform:scale(1.3) rotate(15deg)}
 .petal.got{opacity:0;transform:scale(2.5) rotate(90deg);pointer-events:none}
@@ -160,7 +165,7 @@ footer small{color:#2a1a14;font-size:16px}
 .lap{position:fixed;inset:0;z-index:50;background:#10170f}
 .lap iframe{width:100%;height:100%;border:0;display:block}
 @media(max-width:720px){.hero::after{background:linear-gradient(0deg,#0f1d14 0,#08120cdd 45%,#08120c00 85%)}.vol,.vol.r,.author{grid-template-columns:1fr}.vol .covwrap,.vol.r .covwrap{order:0;max-width:240px}.fan .cov{margin-inline:-4%}nav a{font-size:15px}.opts{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.face,.petal,.key{transition:none}.btn.go{animation:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.face,.petal,.key{transition:none}.btn.go,.qRun b{animation:none}}
 </style>
 
 <nav aria-label="Fő menü"><a class="nlogo" href="#top"><img src="img/logo.webp" alt="Ohma – vissza az elejére" width="1100" height="600"></a><a href="#kotetek">Kötetek</a><a href="#szereplok">Szereplők</a><a href="#hallgasd">Hallgasd</a><a href="#jatekok">Játékok</a><a href="#szerzo">A szerző</a><button class="musBtn" id="musBtn" type="button" aria-expanded="false" aria-controls="mus">♫ Zene</button><button class="muteBtn" id="muteBtn" type="button" aria-label="Minden hang elhalkítása és leállítása" title="Minden hang elhalkítása"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg></button>
@@ -228,12 +233,13 @@ footer small{color:#2a1a14;font-size:16px}
         <div class="btns goRow"><button class="btn go" id="simonGo" type="button">Kezdjük</button></div>
         <p class="status" id="simonSt" aria-live="polite"></p>
       </div>
-      <div class="game">
+      <div class="game quiz">
         <h3>Ki mondta?</h3>
         <p>Mondatok a kötetekből. Tudod, kinek a szájából hangzott el?</p>
         <p class="qq" id="qq"></p>
         <div class="opts" id="opts"></div>
         <p class="status" id="qSt" aria-live="polite"></p>
+        <p class="qRun" id="qRun">Helyes válaszok egymás után:<b>0</b></p>
       </div>
     </div>
   </div>
@@ -413,11 +419,12 @@ const Q=[["Maa vagyok. Két betű, meg egy apró szusszanás a végén.","Maa",[
 ["Jótett helyébe jót várj!","Tejp",["Pöf","Maana","Pókapóka"]],
 ["Maana. Mit tettél?","Dinné",["Ohma","Neema","Zsoropócs"]],
 ["A varázsló nem téved.","Zsoropócs",["Avrál","Pókapóka","Maa"]]];
-let qi=0,score=0;const qq=document.getElementById("qq"),opts=document.getElementById("opts"),qSt=document.getElementById("qSt");
+let qi=0,score=0,run=0;const qq=document.getElementById("qq"),opts=document.getElementById("opts"),qSt=document.getElementById("qSt"),qRun=document.getElementById("qRun");
+const showRun=ok=>{run=ok?run+1:0;qRun.lastChild.textContent=run;qRun.classList.remove("up","zero");void qRun.offsetWidth;qRun.classList.add(ok?"up":"zero")};
 const ask=()=>{if(qi==Q.length){qq.textContent=`${score} / ${Q.length} jó válasz.`;opts.innerHTML='<button class="opt" type="button" id="again">Még egyszer</button>';qSt.textContent=score==Q.length?"Por szerint ez nem rossz. Ennél többet Portól nem hallasz.":"Az erdő vár. Próbáld újra.";return}
  const [q,a,w]=Q[qi];qq.textContent="„"+q+"”";qSt.textContent="";opts.innerHTML=[a,...w].sort(()=>Math.random()-.5).map(o=>`<button class="opt" type="button">${o}</button>`).join("")};
 opts.addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;if(b.id=="again"){qi=score=0;return ask()}
- if(opts.dataset.lock)return;opts.dataset.lock=1;const ok=b.textContent==Q[qi][1];if(ok)score++;b.classList.add(ok?"ok":"no");
+ if(opts.dataset.lock)return;opts.dataset.lock=1;const ok=b.textContent==Q[qi][1];if(ok)score++;showRun(ok);b.classList.add(ok?"ok":"no");
  if(!ok)[...opts.children].find(x=>x.textContent==Q[qi][1]).classList.add("ok");qSt.textContent=ok?"Úgy van!":"Nem egészen.";
  setTimeout(()=>{delete opts.dataset.lock;qi++;ask()},1400)});
 ask();
