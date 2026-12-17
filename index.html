@@ -109,13 +109,13 @@ nav a:hover{color:var(--ink)}
 .trees{position:absolute;left:0;right:0;bottom:-1px;height:70px;width:100%;pointer-events:none}
 .sec h2{font-size:clamp(40px,5vw,64px);margin-bottom:10px}
 .lead{color:var(--soft);max-width:40em;margin:0 0 32px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
-.card{position:relative;aspect-ratio:3/4;border:0;padding:0;border-radius:10px;background:#1a2a1f;text-align:left}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media(min-width:760px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(min-width:1180px){.cards{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.card{position:relative;container-type:inline-size;aspect-ratio:3/4;border:0;padding:0;border-radius:10px;background:#1a2a1f;text-align:left}
 .face{position:absolute;inset:0;border-radius:10px;overflow:hidden;transition:opacity .35s}
 .face img,.face svg{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
 .face h3{position:absolute;left:0;right:0;bottom:0;padding:30px 12px 10px;font-size:24px;background:linear-gradient(0deg,#08120cf0,#08120c00)}
-.back{opacity:0;background:#24331f;padding:16px;display:flex;flex-direction:column;justify-content:center;font-size:16px;line-height:1.45}
-.back h3{position:static;padding:0 0 8px;background:none;font-size:24px;color:var(--gold)}
+.back{opacity:0;background:#24331f;padding:clamp(9px,7cqw,16px);display:flex;flex-direction:column;justify-content:center;font-size:clamp(12px,8.4cqw,16px);line-height:1.38;overflow:auto}
+.back h3{position:static;padding:0 0 clamp(3px,3cqw,8px);background:none;font-size:clamp(16px,12cqw,24px);color:var(--gold)}
 .card[aria-pressed=true] .front{opacity:0}
 .card[aria-pressed=true] .back{opacity:1}
 .audios{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
@@ -385,7 +385,20 @@ const C=[["maana","Maana","Tizennégy éves dinnyemanólány. A keze kék, ezér
 ["pokapoka","Pókapóka","Pók, acélhálóval és hazug alkukkal. Ne alkudj vele."],
 ["zsoropocs","Zsoropócs","A varázsló, akinek a szele szétszórta a dinnyemanókat. A varázsló nem téved. Legalábbis ő így hiszi."],
 ["hetedik","Hetedik","Vörös szemű egérkatona. Egy füttydaltól megtorpant."],
-["csige","Csige","Csiga a homok alól. Lassú, de mindig ott van, ahol kell."]];
+["csige","Csige","Csiga a homok alól. Lassú, de mindig ott van, ahol kell."],
+["sas","A sas","Goloviem egykori sasfiókája, most Zsoropócs szeme. Mindent lát, a legkisebb árnyékot is. Nem fél semmitől, csak Avráltól."],
+["goloviem","Goloviem","Fiatal varázslótanonc a hegy tetején. Rózsát nevel, füttyszóval hívja a sasát, és egyszer bocsánatot kért egy kőtől."],
+["kovimano","Kövimanó","Láthatatlanul gyors: zsiff, csitty, kovakőszag. Nem beszél, csak sípol, ezért homokba ír. Semmit sem felejt."],
+["fotorolkozo","A Főtörölköző","A vizimanók legöregebb, legszárazabb vezetője. A vizet utálja, a mézét félti. Töröljétek meg. Ötször."],
+["szomorcsog","Szömörcsög","A rétlaki gombák vezére, Pöf nagyapja. Tudta, hogy a nap nem égeti meg a kalapot. Jó szándékból hallgatott."],
+["pof","Pöf","Szömörcsög unokája. Úgy szuszog: pöff, pöff. Kigurult a napra, és kimondta, amit a felnőttek nem mertek: „Meleg.”"],
+["tejp","Tejp","A gondolataival old ki csomót: mélyet pislog, és az inda kicsomózódik. Ez nem kő-logika. Gomba-logika."],
+["sziki","Sziki Csiperke","A leghangosabb gomba. Esténként ő ordítja el magát: „MULATSÁÁÁG!”"],
+["rot","Rőt Fagomba","Egy fa tetején ül, és mindentől sikít, ez a dolga. Ne szólítsd az egész nevén."],
+["galog","Galogpinyócs","Napnyiknóba, a napos kert boszorkája. Mindent kétszer és felet csinál: kapál, locsol, panaszkodik. Esernyőben gyűjti a napot."],
+["kekaloga","Kékalóga","Holdnyiknóba, a holdas kert boszorkája. A kalapja csúcsán ezüst hold csilingel, ha emlékszik. Ting."],
+["egerkatona","Egérkatona","Vörös szemű menetelő. Azt hiszi, ha leül, elnyeli a homok. Egy mese, egy füttydal, és megbarnul a szeme."],
+["fenyszocske","Fényszöcske","Világít, ugrik, és a Gráva kedvenc csemegéje. Ezért ugrik olyan gyorsan."]];
 document.getElementById("cards").innerHTML=C.map(([k,n,t])=>`<button class="card" type="button" aria-pressed="false" aria-label="${n}: kártya megfordítása">
 <div class="face front"><img src="img/${k}.webp" alt="" loading="lazy"><h3>${n}</h3></div>
 <div class="face back"><h3>${n}</h3>${t}</div></button>`).join("");
