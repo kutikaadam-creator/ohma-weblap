@@ -873,7 +873,7 @@ input[type=range]{width:min(360px,46vw);accent-color:var(--amber);background:tra
       paint();
       if (dragging || !follow || autoFlip || audio.paused || !pageFlip || book == null) return;
       var want = spreadAt(audio.currentTime);
-      if (want === lastWant || want > lim()) return;   /* csak akkor lapozunk, ha a hang új oldalpárhoz ért, a mintán belül */
+      if (want === lastWant || want > lim() || want < pageFlip.getCurrentPageIndex()) return;   /* lejátszás közben csak előre lapozunk, vissza soha */   /* csak akkor lapozunk, ha a hang új oldalpárhoz ért, a mintán belül */
       lastWant = want;
       var vis = visiblePages(pageFlip.getCurrentPageIndex());
       if (vis.indexOf(want) === -1 && PAGE_T[book][want] != null) {
@@ -938,6 +938,7 @@ input[type=range]{width:min(360px,46vw);accent-color:var(--amber);background:tra
         }
         var tt = spreadTime(idx);
         if (tt == null) { lastWant = PAGE_T[book] ? spreadAt(audio.currentTime) : -1; }   /* kézzel a záró oldalakra lapoztál: marad */
+        else if (ready && isFinite(audio.duration) && tt >= audio.duration - 0.5) { audio.pause(); lastWant = spreadAt(audio.currentTime); toast("A mintahang eddig tart – a folytatást a teljes kötetben hallod."); }   /* a mintahang végén túli oldal: nem ugrunk a hang végére */
         else { lastWant = -1; seekTo(tt); }
       }
     };
