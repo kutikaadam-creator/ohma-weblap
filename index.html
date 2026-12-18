@@ -48,7 +48,7 @@ nav a:hover{color:var(--ink)}
 .mus li button[aria-current=true]{color:var(--gold)}
 .mus li small{margin-left:auto;color:var(--soft);font-size:12.5px}
 .mus h4{margin:10px 6px 2px;font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
-.hero{position:relative;min-height:min(92svh,860px);display:grid;align-items:end;background:#0b1510 url(img/erdo.webp?v=3) 72% 30%/cover}
+.hero{position:relative;overflow:clip;min-height:min(92svh,860px);display:grid;align-items:end;background:#0b1510 url(img/erdo.webp?v=3) 72% 30%/cover}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#08120cdd 0,#08120c99 45%,#08120c00 75%),linear-gradient(0deg,#0f1d14 0,#0f1d1400 35%)}
 .hero .in{position:relative;z-index:2;width:100%;pointer-events:none}
 .hero .in :is(a,button,audio){pointer-events:auto}
@@ -157,10 +157,24 @@ footer small{color:var(--ink);font-size:16px;text-shadow:0 1px 6px #000,0 0 2px 
 .lap{position:fixed;inset:0;z-index:50;background:#10170f}
 .lap iframe{width:100%;height:100%;border:0;display:block}
 @media(max-width:720px){.hero::after{background:linear-gradient(0deg,#0f1d14 0,#08120cdd 45%,#08120c00 85%)}.vol,.vol.r,.author{grid-template-columns:1fr}.vol .covwrap,.vol.r .covwrap{order:0;max-width:240px}.fan .cov{margin-inline:-4%}nav a{font-size:15px}.opts{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.face,.petal,.key{transition:none}.btn.go{animation:none}}
+.nlinks{display:contents}
+.navBtn{display:none}
+@media(max-width:720px){nav{flex-wrap:nowrap;gap:10px}.band{overflow-x:clip}.petal{translate:-50% 0}
+.navBtn{display:inline-grid;place-content:center;gap:5px;width:44px;height:44px;flex:none;padding:0;border:1.5px solid #ffffff38;border-radius:12px;background:#ffffff0a;cursor:pointer}
+.navBtn span{display:block;width:22px;height:2px;border-radius:2px;background:var(--ink);transition:transform .25s,opacity .2s}
+nav.open .navBtn{border-color:var(--gold)}
+nav.open .navBtn span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+nav.open .navBtn span:nth-child(2){opacity:0}
+nav.open .navBtn span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.nlinks{display:flex;flex-direction:column;position:absolute;left:0;right:0;top:100%;max-height:calc(100dvh - 70px);overflow:auto;background:#0b1510fa;border-top:1px solid #ffffff1a;border-bottom:1px solid #ffffff26;box-shadow:0 24px 40px #000b;padding:4px max(5vw,16px) 12px;visibility:hidden;opacity:0;transform:translateY(-10px);transition:opacity .2s,transform .2s,visibility 0s .2s}
+nav.open .nlinks{visibility:visible;opacity:1;transform:none;transition:opacity .2s,transform .2s}
+.nlinks a{display:flex;align-items:center;justify-content:space-between;font:600 25px/1.2 "Cormorant Garamond",serif;color:var(--ink);padding:14px 4px;border-bottom:1px solid #ffffff14}
+.nlinks a::after{content:"›";color:var(--gold);font-size:28px;line-height:1}
+.nlinks a:last-child{border-bottom:0}}
+@media(prefers-reduced-motion:reduce){.nlinks,.navBtn span{transition:none}html{scroll-behavior:auto}.face,.petal,.key{transition:none}.btn.go{animation:none}}
 </style>
 
-<nav aria-label="Fő menü"><a class="nlogo" href="#top"><img src="img/logo.webp" alt="Ohma – vissza az elejére" width="1100" height="600"></a><a href="#kotetek">Kötetek</a><a href="#szereplok">Szereplők</a><a href="#hallgasd">Hallgasd</a><a href="#jatekok">Játékok</a><a href="#szerzo">A szerző</a><button class="musBtn" id="musBtn" type="button" aria-expanded="false" aria-controls="mus">♫ Zene</button><button class="muteBtn" id="muteBtn" type="button" aria-label="Minden hang elhalkítása és leállítása" title="Minden hang elhalkítása"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg></button>
+<nav aria-label="Fő menü"><a class="nlogo" href="#top"><img src="img/logo.webp" alt="Ohma – vissza az elejére" width="1100" height="600"></a><div class="nlinks" id="nlinks"><a href="#kotetek">Kötetek</a><a href="#szereplok">Szereplők</a><a href="#hallgasd">Hallgasd</a><a href="#jatekok">Játékok</a><a href="#szerzo">A szerző</a></div><button class="musBtn" id="musBtn" type="button" aria-expanded="false" aria-controls="mus">♫ Zene</button><button class="muteBtn" id="muteBtn" type="button" aria-label="Minden hang elhalkítása és leállítása" title="Minden hang elhalkítása"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg></button><button class="navBtn" id="navBtn" type="button" aria-label="Menü megnyitása" aria-expanded="false" aria-controls="nlinks"><span></span><span></span><span></span></button>
 <div class="mus" id="mus" hidden role="dialog" aria-label="Zeneválasztó">
  <p class="musNow" id="musNow" aria-live="polite">Válassz egy zenét!</p>
  <div class="musCtl"><button id="musPrev" type="button" aria-label="Előző">⏮</button><button id="musPlay" type="button" aria-label="Lejátszás">▶</button><button id="musNext" type="button" aria-label="Következő">⏭</button>
@@ -328,6 +342,11 @@ document.addEventListener("play",e=>document.querySelectorAll("audio").forEach(a
  const S={};hs.filter(b=>b.dataset.hs).forEach(b=>{const n=b.dataset.hs,a=S[n]||(S[n]=new Audio(`hang_hotspot/${n}.mp3?v=2`));a.preload="none";a.loop=n=="erdo";if(n=="erdo")a.volume=.5;
   b.onclick=()=>{if(a.paused){a.currentTime=a.loop?a.currentTime:0;a.play().catch(()=>{})}else{a.pause();if(n=="erdo")Object.values(S).forEach(o=>{if(o!==a)o.pause()})}}})}
 {const SHOP_URL="https://ohma-shop.ohma-mese.workers.dev",dlg=document.getElementById("sunDlg"),pw=document.getElementById("sunPw"),msg=document.getElementById("sunMsg");const close=()=>{dlg.hidden=true;pw.value="";msg.textContent=""};document.getElementById("sunHs").onclick=()=>{dlg.hidden=false;setTimeout(()=>pw.focus(),30)};document.getElementById("sunX").onclick=close;dlg.addEventListener("click",e=>{if(e.target===dlg)close()});document.addEventListener("keydown",e=>{if(e.key=="Escape"&&!dlg.hidden)close()});document.getElementById("sunForm").onsubmit=async e=>{e.preventDefault();if(!pw.value)return;msg.textContent="Ellenőrzés…";try{const r=await fetch(SHOP_URL+"/api/tester-login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:pw.value})});const d=await r.json().catch(()=>({}));if(r.ok&&d.libraryUrl){location.href=d.libraryUrl;return}msg.textContent=d.error||"Hibás jelszó."}catch(x){msg.textContent="Az OHMA shop most nem érhető el."}}} // music picker in the nav: Ableton tracks (zene/z01..z14), one shared <audio> so the global "pause others" rule applies
+{const nav=document.querySelector("nav"),b=document.getElementById("navBtn"),L=document.getElementById("nlinks"),isO=()=>nav.classList.contains("open");
+ const set=o=>{nav.classList.toggle("open",o);b.setAttribute("aria-expanded",o);b.setAttribute("aria-label",o?"Menü bezárása":"Menü megnyitása")};
+ b.onclick=()=>set(!isO());L.addEventListener("click",e=>{if(e.target.closest("a"))set(false)});
+ document.addEventListener("click",e=>{if(isO()&&!b.contains(e.target)&&!L.contains(e.target))set(false)});
+ document.addEventListener("keydown",e=>{if(e.key=="Escape"&&isO()){set(false);b.focus()}})}
 {const M=[["Hangulat zenék",[["A varázserdő alkonya",194],["Maa altatója",193],["Dinnyemag álma",196],["Por hallgatása",154],["Avrál árnyéka",208],["A kristálygömb titka",165],["Hetedik fütyülése",89],["Az egérkirály menete",220]]],["A legjobbak",[["Maana vándorútja",141],["Neema altatódala",272],["A morajlás",136],["Kövimanók dobjai",52],["A torony ostroma",174],["A Trahandem árama",479]]]];
  const T=M.flatMap(g=>g[1]),$=id=>document.getElementById(id),btn=$("musBtn"),box=$("mus"),au=$("musAud"),play=$("musPlay"),seek=$("musSeek"),tm=$("musT"),now=$("musNow");
  const fmt=s=>(s=Math.max(0,Math.floor(s||0)),Math.floor(s/60)+":"+String(s%60).padStart(2,"0"));
